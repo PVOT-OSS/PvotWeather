@@ -89,7 +89,7 @@
     <string name="about_glofas">GloFAS (Copernicus)</string>
     <string name="about_glofas_summary">River flow. Contains modified Copernicus Emergency Management Service information.</string>
     <string name="about_era5">ERA5 (Copernicus)</string>
-    <string name="about_era5_summary">Past temperatures behind the usual high. Contains modified Copernicus Climate Change Service information.</string>
+    <string name="about_era5_summary">Past highs. Contains modified Copernicus Climate Change Service information.</string>
     <string name="rain_possible_next_hour">Might rain in the next hour</string>
 
     <string name="sources_values">Open-Meteo %1$s · MET Norway %2$s</string>

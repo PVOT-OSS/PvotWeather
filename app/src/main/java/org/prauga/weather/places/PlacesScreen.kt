@@ -240,7 +240,7 @@ private fun Results(results: SearchState.Results, onAdd: (Place) -> Unit) {
             item {
                 PvotListRow(
                     title = place.name,
-                    supportingText = placeDetail(place),
+                    supportingText = placeDetail(place).ifEmpty { null },
                     onClick = { onAdd(place) },
                 )
             }
