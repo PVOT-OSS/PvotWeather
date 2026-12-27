@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -81,7 +82,7 @@ internal fun Tile(
 @Suppress("UnstableCollections") // Strong skipping compares these lists by instance.
 @Composable
 internal fun ScaleBar(position: Float, colors: List<Color>, modifier: Modifier = Modifier) {
-    val marker = MaterialTheme.colorScheme.onSurface
+    val marker = LocalContentColor.current
     Canvas(modifier.fillMaxWidth().height(6.dp)) {
         val h = size.height
         drawLine(
