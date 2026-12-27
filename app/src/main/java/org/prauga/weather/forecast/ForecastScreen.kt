@@ -191,16 +191,15 @@ fun ForecastScreen(
     val dark = isSystemInDarkTheme()
     val forecast = state.forecast
     val current = forecast?.current
-    val backdrop =
-        forecast?.let {
-            Backdrop.of(
-                current?.condition?.value,
-                current?.isDay,
-                current?.time ?: Instant.now(),
-                it.days.firstOrNull()?.sunrise,
-                it.days.firstOrNull()?.sunset,
-            )
-        }
+    val backdrop = forecast?.let {
+        Backdrop.of(
+            current?.condition?.value,
+            current?.isDay,
+            current?.time ?: Instant.now(),
+            it.days.firstOrNull()?.sunrise,
+            it.days.firstOrNull()?.sunset,
+        )
+    }
     Surface(
         Modifier.fillMaxSize(),
         color = background,
@@ -647,8 +646,9 @@ private fun DaysCard(forecast: Forecast) {
     val days = forecast.days.take(DAYS_SHOWN)
     if (days.isEmpty()) return
     val rows = listOfNotNull(forecast.yesterday) + days
-    val temperatures =
-        rows.flatMap { listOfNotNull(it.temperatureMin?.value, it.temperatureMax?.value) }
+    val temperatures = rows.flatMap {
+        listOfNotNull(it.temperatureMin?.value, it.temperatureMax?.value)
+    }
     val coolest = temperatures.minOrNull() ?: return
     val warmest = temperatures.maxOrNull() ?: return
     val divider = LocalContentColor.current.copy(alpha = HAIRLINE_ALPHA)

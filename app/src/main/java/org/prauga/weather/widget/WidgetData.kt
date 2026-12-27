@@ -165,8 +165,9 @@ data class WidgetData(
             val zone = place.zone
             val is24 = DateFormat.is24HourFormat(context)
             fun degrees(celsius: Double?) = celsius?.let { "${Formats.degrees(it, unit)}°" }
-            fun percent(value: Double?) =
-                value?.let { context.getString(R.string.percent, it.toInt()) }
+            fun percent(value: Double?) = value?.let {
+                context.getString(R.string.percent, it.toInt())
+            }
 
             val current = forecast?.current
             val today = forecast?.days?.firstOrNull()

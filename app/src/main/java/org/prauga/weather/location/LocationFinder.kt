@@ -71,10 +71,10 @@ class LocationFinder(private val context: Context) {
             withContext(Dispatchers.IO) {
                 @Suppress("DEPRECATION")
                 runCatching {
-                        geocoder
-                            .getFromLocation(location.latitude, location.longitude, 1)
-                            ?.firstOrNull()
-                    }
+                    geocoder
+                        .getFromLocation(location.latitude, location.longitude, 1)
+                        ?.firstOrNull()
+                }
                     .getOrNull()
             }
         }
@@ -84,15 +84,12 @@ class LocationFinder(private val context: Context) {
     private fun lastKnown(providers: List<String>): Location? =
         providers.mapNotNull { manager.getLastKnownLocation(it) }.maxByOrNull { it.time }
 
-    private fun providers(): List<String> =
-        buildList {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-                    add(LocationManager.FUSED_PROVIDER)
-                add(LocationManager.NETWORK_PROVIDER)
-                if (granted(Manifest.permission.ACCESS_FINE_LOCATION))
-                    add(LocationManager.GPS_PROVIDER)
-            }
-            .filter { it in manager.allProviders && manager.isProviderEnabled(it) }
+    private fun providers(): List<String> = buildList {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(LocationManager.FUSED_PROVIDER)
+        add(LocationManager.NETWORK_PROVIDER)
+        if (granted(Manifest.permission.ACCESS_FINE_LOCATION)) add(LocationManager.GPS_PROVIDER)
+    }
+        .filter { it in manager.allProviders && manager.isProviderEnabled(it) }
 
     @SuppressLint("MissingPermission")
     private suspend fun current(provider: String): Location? = suspendCancellableCoroutine { cont ->

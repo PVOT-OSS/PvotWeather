@@ -72,8 +72,10 @@ object MetMoreParser {
         )
     }
 
-    private fun instant(value: String): Instant? =
-        runCatching { OffsetDateTime.parse(value).toInstant() }.getOrNull()
+    private fun instant(value: String): Instant? = runCatching {
+        OffsetDateTime.parse(value).toInstant()
+    }
+        .getOrNull()
 }
 
 @Serializable internal data class MoonResponse(val properties: MoonProperties? = null)

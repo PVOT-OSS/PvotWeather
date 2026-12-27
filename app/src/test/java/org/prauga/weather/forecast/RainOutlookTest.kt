@@ -12,10 +12,9 @@ import org.prauga.weather.core.model.PrecipitationStep
 class RainOutlookTest {
     private val now = Instant.parse("2026-11-04T08:47:00Z")
 
-    private fun steps(vararg rates: Double) =
-        rates.mapIndexed { i, r ->
-            PrecipitationStep(Instant.parse("2026-11-04T08:45:00Z").plusSeconds(i * 300L), r)
-        }
+    private fun steps(vararg rates: Double) = rates.mapIndexed { i, r ->
+        PrecipitationStep(Instant.parse("2026-11-04T08:45:00Z").plusSeconds(i * 300L), r)
+    }
 
     @Test
     fun dryStaysDry() = assertEquals(RainOutlook.Dry, RainOutlook.of(steps(0.0, 0.0, 0.0), now))

@@ -38,15 +38,15 @@ class WeatherPreferences(context: Context) {
     private inline fun <reified E : Enum<E>> SharedPreferences.enumOr(key: String, default: E): E =
         getString(key, null)?.let { name -> enumValues<E>().find { it.name == name } } ?: default
 
-    private fun <T> observe(read: SharedPreferences.() -> T): Flow<T> =
-        callbackFlow {
-                trySend(prefs.read())
-                val listener =
-                    SharedPreferences.OnSharedPreferenceChangeListener { p, _ -> trySend(p.read()) }
-                prefs.registerOnSharedPreferenceChangeListener(listener)
-                awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
-            }
-            .conflate()
+    private fun <T> observe(read: SharedPreferences.() -> T): Flow<T> = callbackFlow {
+        trySend(prefs.read())
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { p, _ ->
+            trySend(p.read())
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+        .conflate()
 
     private companion object {
         const val SELECTED_PLACE = "selected_place"

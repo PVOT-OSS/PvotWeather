@@ -331,8 +331,11 @@ class ExtrasRepository(
     private fun fetchedOn(row: CachedForecast, place: Place): LocalDate =
         Instant.ofEpochMilli(row.fetchedAt).atZone(place.zone).toLocalDate()
 
-    private fun List<CachedForecast>.body(product: String) =
-        firstOrNull { it.provider == product }?.body?.takeIf { it.isNotEmpty() }
+    private fun List<CachedForecast>.body(product: String) = firstOrNull {
+        it.provider == product
+    }
+        ?.body
+        ?.takeIf { it.isNotEmpty() }
 
     private fun Instant?.orDefault(now: Instant) =
         (this ?: now + Duration.ofMinutes(5)).toEpochMilli()

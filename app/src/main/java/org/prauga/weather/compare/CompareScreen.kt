@@ -113,12 +113,11 @@ private fun Charts(forecast: Forecast, ensemble: List<EnsembleHour>) {
             hours.map { it.temperatureLow?.let(toUnit) },
             hours.map { it.temperatureHigh?.let(toUnit) },
         )
-    val matched =
-        hours.map { h ->
-            ensemble
-                .minByOrNull { abs(Duration.between(it.time, h.time).toMinutes()) }
-                ?.takeIf { abs(Duration.between(it.time, h.time).toMinutes()) <= 31 }
-        }
+    val matched = hours.map { h ->
+        ensemble
+            .minByOrNull { abs(Duration.between(it.time, h.time).toMinutes()) }
+            ?.takeIf { abs(Duration.between(it.time, h.time).toMinutes()) <= 31 }
+    }
     val ensembleBand =
         Band(
             OpenMeteoColor.copy(alpha = 0.16f),

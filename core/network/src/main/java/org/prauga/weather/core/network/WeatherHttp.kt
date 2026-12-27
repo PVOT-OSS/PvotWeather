@@ -30,13 +30,12 @@ object WeatherHttp {
         return if (engine != null) HttpClient(engine, configure) else HttpClient(Android, configure)
     }
 
-    internal fun parseHttpDate(value: String?): Instant? =
-        value?.let {
-            runCatching {
-                    ZonedDateTime.parse(it, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant()
-                }
-                .getOrNull()
+    internal fun parseHttpDate(value: String?): Instant? = value?.let {
+        runCatching {
+            ZonedDateTime.parse(it, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant()
         }
+            .getOrNull()
+    }
 }
 
 sealed interface Fetch {

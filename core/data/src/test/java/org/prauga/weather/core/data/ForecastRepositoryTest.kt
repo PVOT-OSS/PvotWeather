@@ -155,8 +155,9 @@ class ForecastRepositoryTest {
         val rows = linkedMapOf<Pair<String, String>, CachedForecast>()
         private val flow = MutableStateFlow(0)
 
-        override fun observe(placeKey: String): Flow<List<CachedForecast>> =
-            flow.map { rows.values.filter { it.placeKey == placeKey } }
+        override fun observe(placeKey: String): Flow<List<CachedForecast>> = flow.map {
+            rows.values.filter { it.placeKey == placeKey }
+        }
 
         override suspend fun get(placeKey: String, provider: String) = rows[placeKey to provider]
 

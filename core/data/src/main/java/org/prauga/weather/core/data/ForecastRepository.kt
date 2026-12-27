@@ -177,12 +177,12 @@ class ForecastRepository(
 
     private fun parseOrNull(provider: Provider, body: String, place: Place): ProviderForecast? =
         runCatching {
-                when (provider) {
-                    Provider.OPEN_METEO -> OpenMeteoParser.parse(body)
-                    Provider.MET_NORWAY -> MetNorwayParser.parse(body, place.zone)
-                }
+            when (provider) {
+                Provider.OPEN_METEO -> OpenMeteoParser.parse(body)
+                Provider.MET_NORWAY -> MetNorwayParser.parse(body, place.zone)
             }
-            .getOrNull()
+        }
+        .getOrNull()
 
     private fun ticker(): Flow<Unit> = flow {
         while (true) {

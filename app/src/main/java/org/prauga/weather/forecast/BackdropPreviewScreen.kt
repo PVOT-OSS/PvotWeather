@@ -40,7 +40,9 @@ fun BackdropPreviewScreen(onBack: () -> Unit) {
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     PvotScreenScaffold(
         background = { WeatherBackdrop(backdrop, isSystemInDarkTheme(), Modifier.fillMaxSize()) },
-        topBar = { PvotTopBar(stringResource(R.string.backdrops), onBack = onBack, compact = true) },
+        topBar = {
+            PvotTopBar(stringResource(R.string.backdrops), onBack = onBack, compact = true)
+        },
     ) { padding ->
         CompositionLocalProvider(
             LocalContentColor provides backdrop.onSky(background, isSystemInDarkTheme())

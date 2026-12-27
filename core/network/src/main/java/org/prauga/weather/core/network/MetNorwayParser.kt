@@ -78,24 +78,20 @@ object MetNorwayParser {
             }
         }
         // Hourly steps carry 1 h amounts, 6-hourly steps 6 h ones; never add both.
-        val amounts =
-            steps.mapNotNull {
-                it.data.next1?.details?.precipitationAmount
-                    ?: it.data.next6?.details?.precipitationAmount
-            }
-        val minimums =
-            steps.mapNotNull {
-                it.data.next1?.details?.precipitationMin ?: it.data.next6?.details?.precipitationMin
-            }
-        val maximums =
-            steps.mapNotNull {
-                it.data.next1?.details?.precipitationMax ?: it.data.next6?.details?.precipitationMax
-            }
-        val probabilities =
-            steps.mapNotNull {
-                it.data.next1?.details?.precipitationProbability
-                    ?: it.data.next6?.details?.precipitationProbability
-            }
+        val amounts = steps.mapNotNull {
+            it.data.next1?.details?.precipitationAmount
+                ?: it.data.next6?.details?.precipitationAmount
+        }
+        val minimums = steps.mapNotNull {
+            it.data.next1?.details?.precipitationMin ?: it.data.next6?.details?.precipitationMin
+        }
+        val maximums = steps.mapNotNull {
+            it.data.next1?.details?.precipitationMax ?: it.data.next6?.details?.precipitationMax
+        }
+        val probabilities = steps.mapNotNull {
+            it.data.next1?.details?.precipitationProbability
+                ?: it.data.next6?.details?.precipitationProbability
+        }
         val condition =
             steps
                 .mapNotNull {
@@ -111,7 +107,8 @@ object MetNorwayParser {
             condition = condition,
             precipitationMin =
                 minimums.takeIf { it.size == amounts.size && it.isNotEmpty() }?.sum(),
-            precipitationMax = maximums.takeIf { it.size == amounts.size && it.isNotEmpty() }?.sum(),
+            precipitationMax =
+                maximums.takeIf { it.size == amounts.size && it.isNotEmpty() }?.sum(),
         )
     }
 

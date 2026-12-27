@@ -83,12 +83,11 @@ class PlaceRepositoryTest {
         private val rows = MutableStateFlow(listOf<PlaceEntity>())
         private var nextId = 1L
 
-        override fun observeAll() =
-            rows.map { list ->
-                list.sortedWith(
-                    compareByDescending<PlaceEntity> { it.currentLocation }.thenBy { it.position }
-                )
-            }
+        override fun observeAll() = rows.map { list ->
+            list.sortedWith(
+                compareByDescending<PlaceEntity> { it.currentLocation }.thenBy { it.position }
+            )
+        }
 
         override suspend fun get(id: Long) = rows.value.find { it.id == id }
 
