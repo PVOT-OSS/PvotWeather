@@ -14,6 +14,7 @@ data class Units(
     val wind: WindUnit = WindUnit.KILOMETRES_PER_HOUR,
 )
 
+@Suppress("CompositionLocalAllowlist") // Every value on every screen needs them.
 val LocalUnits = staticCompositionLocalOf { Units() }
 
 @get:StringRes

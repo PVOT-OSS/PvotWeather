@@ -32,22 +32,16 @@ class LocationFinder @Inject constructor(@ApplicationContext private val context
     private fun granted(permission: String) =
         context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
-    @SuppressLint("MissingPermission")
+    /** A recent fix, else a new one from the first provider that has it, else the last known. */
     suspend fun locate(): Location? {
         if (!hasPermission()) return null
         val providers = providers()
-        lastKnown(providers)
-            ?.takeIf { System.currentTimeMillis() - it.time < RECENT_MS }
-            ?.let {
-                return it
+        val known = lastKnown(providers)
+        return known?.takeIf { System.currentTimeMillis() - it.time < RECENT_MS }
+            ?: providers.firstNotNullOfOrNull {
+                withTimeoutOrNull(FIX_TIMEOUT_MS) { current(it) }
             }
-        for (provider in providers) {
-            withTimeoutOrNull(FIX_TIMEOUT_MS) { current(provider) }
-                ?.let {
-                    return it
-                }
-        }
-        return lastKnown(providers)
+            ?: lastKnown(providers)
     }
 
     suspend fun describe(location: Location): Address? {

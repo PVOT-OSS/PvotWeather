@@ -1,6 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Saalim Quadri <danascape@gmail.com>
 // SPDX-License-Identifier: Apache-2.0
 
+@file:Suppress(
+    "ModifierMissing",
+    "UnstableCollections",
+) // The rules are Compose UI's; this is Glance.
+
 package org.prauga.weather.widget
 
 import androidx.annotation.DrawableRes
@@ -81,41 +86,47 @@ fun Icon(@DrawableRes icon: Int, size: Dp, muted: Boolean = false) {
     )
 }
 
+/** The place and its temperature, with the condition beside them when [wide], else below. */
 @Composable
 fun NowHeader(data: WidgetData, wide: Boolean) {
-    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        Column(GlanceModifier.defaultWeight()) {
-            Label(data.place)
-            data.temperature?.let {
-                Text(
-                    it,
-                    style =
-                        TextStyle(
-                            color = GlanceTheme.colors.onSurface,
-                            fontSize = 40.sp,
-                            fontWeight = FontWeight.Normal,
-                        ),
-                )
+    Column {
+        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Column(GlanceModifier.defaultWeight()) {
+                Label(data.place)
+                data.temperature?.let { Temperature(it) }
+            }
+            if (wide) {
+                Column(horizontalAlignment = Alignment.End) {
+                    data.icon?.let { Icon(it, 28.dp) }
+                    data.condition?.let { Label(it, muted = true) }
+                    data.highLow?.let { Label(it, muted = true) }
+                }
             }
         }
-        if (wide) {
-            Column(horizontalAlignment = Alignment.End) {
-                data.icon?.let { Icon(it, 28.dp) }
+        if (!wide) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                data.icon?.let {
+                    Icon(it, 16.dp, muted = true)
+                    Spacer(GlanceModifier.width(4.dp))
+                }
                 data.condition?.let { Label(it, muted = true) }
-                data.highLow?.let { Label(it, muted = true) }
             }
+            data.highLow?.let { Label(it, muted = true) }
         }
     }
-    if (!wide) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            data.icon?.let {
-                Icon(it, 16.dp, muted = true)
-                Spacer(GlanceModifier.width(4.dp))
-            }
-            data.condition?.let { Label(it, muted = true) }
-        }
-        data.highLow?.let { Label(it, muted = true) }
-    }
+}
+
+@Composable
+private fun Temperature(text: String) {
+    Text(
+        text,
+        style =
+            TextStyle(
+                color = GlanceTheme.colors.onSurface,
+                fontSize = 40.sp,
+                fontWeight = FontWeight.Normal,
+            ),
+    )
 }
 
 @Composable

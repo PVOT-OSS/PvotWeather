@@ -3,7 +3,6 @@
 
 package org.prauga.weather
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
@@ -16,7 +15,6 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -27,8 +25,7 @@ import kotlinx.serialization.Serializable
 import org.prauga.weather.about.AboutScreen
 import org.prauga.weather.air.AirQualityScreen
 import org.prauga.weather.compare.CompareScreen
-import org.prauga.weather.forecast.BackdropPreviewScreen
-import org.prauga.weather.forecast.ForecastRoute
+import org.prauga.weather.forecast.ForecastScreen
 import org.prauga.weather.forecast.MenuItem
 import org.prauga.weather.places.PlacesScreen
 import org.prauga.weather.settings.LocalUnits
@@ -47,16 +44,20 @@ import org.prauga.weather.settings.SettingsViewModel
 
 @Serializable data object AirQualityKey : NavKey
 
-@Serializable data object BackdropPreviewKey : NavKey
+private val TWO_PANE_WIDTH = 840.dp
+private val PLACES_PANE_WIDTH = 360.dp
 
 @Composable
 fun WeatherNavigation(settings: SettingsViewModel = hiltViewModel()) {
     val backStack = rememberNavBackStack(ForecastKey)
     val state by settings.state.collectAsStateWithLifecycle()
+    val open: (NavKey) -> Unit = { backStack.add(it) }
+    // The forecast stays: an empty back stack has nothing to show.
+    val back: () -> Unit = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) }
     CompositionLocalProvider(LocalUnits provides state.units) {
         NavDisplay(
             backStack = backStack,
-            onBack = { backStack.removeLastOrNull() },
+            onBack = back,
             entryDecorators =
                 listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
@@ -64,72 +65,34 @@ fun WeatherNavigation(settings: SettingsViewModel = hiltViewModel()) {
                 ),
             entryProvider =
                 entryProvider {
-                    entry<ForecastKey> {
-                        val forecast: @Composable (Boolean) -> Unit = { twoPane ->
-                            ForecastRoute(
-                                viewModel = hiltViewModel(),
-                                onOpenPlaces =
-                                    if (twoPane) null else ({ backStack.add(PlacesKey) }),
-                                menu =
-                                    listOfNotNull(
-                                        MenuItem(R.string.compare) { backStack.add(CompareKey) },
-                                        MenuItem(R.string.settings) { backStack.add(SettingsKey) },
-                                        MenuItem(R.string.about) { backStack.add(AboutKey) },
-                                        MenuItem(R.string.backdrops) {
-                                                backStack.add(BackdropPreviewKey)
-                                            }
-                                            .takeIf { BuildConfig.DEBUG },
-                                    ),
-                                onOpenAirQuality = { backStack.add(AirQualityKey) },
-                            )
-                        }
-                        val windowWidth =
-                            with(LocalDensity.current) {
-                                LocalWindowInfo.current.containerSize.width.toDp()
-                            }
-                        if (windowWidth >= TWO_PANE_WIDTH) {
-                            Row(Modifier.fillMaxSize()) {
-                                Box(Modifier.width(PLACES_PANE_WIDTH)) {
-                                    PlacesScreen(
-                                        viewModel = hiltViewModel(),
-                                        onBack = null,
-                                    )
-                                }
-                                Box(Modifier.weight(1f)) { forecast(true) }
-                            }
-                        } else {
-                            forecast(false)
-                        }
-                    }
-                    entry<PlacesKey> {
-                        PlacesScreen(
-                            viewModel = hiltViewModel(),
-                            onBack = { backStack.removeLastOrNull() },
-                        )
-                    }
-                    entry<AirQualityKey> {
-                        AirQualityScreen(
-                            viewModel = hiltViewModel(),
-                            onBack = { backStack.removeLastOrNull() },
-                        )
-                    }
-                    entry<CompareKey> {
-                        CompareScreen(
-                            viewModel = hiltViewModel(),
-                            onBack = { backStack.removeLastOrNull() },
-                        )
-                    }
-                    entry<AboutKey> { AboutScreen(onBack = { backStack.removeLastOrNull() }) }
-                    entry<BackdropPreviewKey> {
-                        BackdropPreviewScreen(onBack = { backStack.removeLastOrNull() })
-                    }
-                    entry<SettingsKey> {
-                        SettingsScreen(onBack = { backStack.removeLastOrNull() })
-                    }
+                    entry<ForecastKey> { ForecastEntry(open) }
+                    entry<PlacesKey> { PlacesScreen(back) }
+                    entry<AirQualityKey> { AirQualityScreen(back) }
+                    entry<CompareKey> { CompareScreen(back) }
+                    entry<SettingsKey> { SettingsScreen(back) }
+                    entry<AboutKey> { AboutScreen(back) }
+                    debugScreens(back)
                 },
         )
     }
 }
 
-private val TWO_PANE_WIDTH = 840.dp
-private val PLACES_PANE_WIDTH = 360.dp
+/** The forecast, with Places beside it when the window has the room. */
+@Composable
+private fun ForecastEntry(open: (NavKey) -> Unit) {
+    val menu =
+        listOf(
+            MenuItem(R.string.compare) { open(CompareKey) },
+            MenuItem(R.string.settings) { open(SettingsKey) },
+            MenuItem(R.string.about) { open(AboutKey) },
+        ) + debugMenu(open)
+    val width = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    if (width >= TWO_PANE_WIDTH) {
+        Row(Modifier.fillMaxSize()) {
+            PlacesScreen(onBack = null, Modifier.width(PLACES_PANE_WIDTH))
+            ForecastScreen(menu, null, { open(AirQualityKey) }, Modifier.weight(1f))
+        }
+    } else {
+        ForecastScreen(menu, { open(PlacesKey) }, { open(AirQualityKey) })
+    }
+}

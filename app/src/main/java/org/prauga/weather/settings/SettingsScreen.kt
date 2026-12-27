@@ -3,7 +3,6 @@
 
 package org.prauga.weather.settings
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -16,11 +15,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.prauga.pvot.designsystem.components.PvotSubScreen
 import com.prauga.pvot.designsystem.components.list.PvotListGroup
 import com.prauga.pvot.designsystem.components.list.PvotListRow
 import com.prauga.pvot.designsystem.components.list.PvotSwitchRow
 import org.prauga.weather.R
-import org.prauga.weather.SubScreen
 import org.prauga.weather.core.model.TemperatureUnit
 import org.prauga.weather.core.model.WindUnit
 
@@ -36,7 +35,7 @@ private fun SettingsContent(
     onEvent: (SettingsEvent) -> Unit,
     onBack: () -> Unit,
 ) {
-    SubScreen(stringResource(R.string.settings), onBack, Arrangement.spacedBy(20.dp)) {
+    PvotSubScreen(stringResource(R.string.settings), onBack) {
         item {
             PvotListGroup(title = stringResource(R.string.temperature)) {
                 TemperatureUnit.entries.forEach { unit ->

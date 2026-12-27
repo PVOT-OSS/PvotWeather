@@ -4,7 +4,6 @@
 package org.prauga.weather.widget
 
 import android.content.Context
-import android.text.format.DateFormat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
@@ -12,9 +11,19 @@ import org.prauga.weather.R
 import org.prauga.weather.core.data.ForecastRepository
 import org.prauga.weather.core.data.SelectedPlace
 import org.prauga.weather.core.data.WeatherPreferences
-import org.prauga.weather.core.model.TemperatureUnit
+import org.prauga.weather.core.model.DayPoint
+import org.prauga.weather.core.model.Forecast
+import org.prauga.weather.core.model.HourPoint
+import org.prauga.weather.core.model.Place
 import org.prauga.weather.forecast.Formats
-import org.prauga.weather.settings.symbol
+import org.prauga.weather.settings.Units
+
+private const val HOURS = 6
+private const val DAYS = 6
+
+/** Chance of rain, in percent, from which a day shows it. */
+private const val CHANCE_SHOWN = 10
+private const val MISSING = "–"
 
 /** Reads what the widgets show from the cached forecast of the selected place. */
 class WidgetDataLoader
@@ -28,128 +37,76 @@ constructor(
     suspend fun load(): WidgetData {
         val place =
             selected.place.first() ?: return WidgetData(context.getString(R.string.no_places))
-        val unit = preferences.temperatureUnit.first()
-        val windUnit = preferences.windUnit.first()
-        val imperial = unit == TemperatureUnit.FAHRENHEIT
+        val units = Units(preferences.temperatureUnit.first(), preferences.windUnit.first())
+        val name = place.name.ifBlank { context.getString(R.string.current_location) }
         val forecast = forecasts.observe(place).first().forecast
-        val zone = place.zone
-        val is24 = DateFormat.is24HourFormat(context)
-        fun degrees(celsius: Double?) = celsius?.let { "${Formats.degrees(it, unit)}°" }
-        fun percent(value: Double?) = value?.let {
-            context.getString(R.string.percent, it.toInt())
-        }
+        return if (forecast == null) WidgetData(name, zone = place.zone)
+        else data(name, place, forecast, WidgetText(context, units))
+    }
 
-        val current = forecast?.current
-        val today = forecast?.days?.firstOrNull()
-        val details = buildList {
-            percent(today?.precipitationProbability?.value)?.let {
-                add(
-                    WidgetDetail(
-                        R.drawable.ic_w_umbrella,
-                        context.getString(R.string.widget_rain_chance),
-                        it,
-                    )
-                )
-            }
-            current?.uvIndex?.value?.let {
-                add(
-                    WidgetDetail(
-                        R.drawable.ic_w_uv,
-                        context.getString(R.string.uv_index),
-                        "${it.toInt()} " + context.getString(Formats.uvLevel(it)),
-                    )
-                )
-            }
-            current?.windSpeed?.value?.let {
-                add(
-                    WidgetDetail(
-                        R.drawable.ic_w_wind,
-                        context.getString(R.string.wind),
-                        context.getString(
-                            R.string.wind_speed,
-                            Formats.wind(it, windUnit),
-                            context.getString(windUnit.symbol),
-                        ),
-                    )
-                )
-            }
-            percent(current?.humidity?.value)?.let {
-                add(
-                    WidgetDetail(
-                        R.drawable.ic_w_droplet,
-                        context.getString(R.string.humidity),
-                        it,
-                    )
-                )
-            }
-            degrees(current?.apparentTemperature?.value)?.let {
-                add(
-                    WidgetDetail(
-                        R.drawable.ic_w_temperature,
-                        context.getString(R.string.feels_like),
-                        it,
-                    )
-                )
-            }
-            current?.visibility?.value?.let {
-                add(
-                    WidgetDetail(
-                        R.drawable.ic_w_eye,
-                        context.getString(R.string.visibility),
-                        context.getString(
-                            R.string.value_unit,
-                            Formats.visibility(it, imperial),
-                            context.getString(if (imperial) R.string.unit_mi else R.string.unit_km),
-                        ),
-                    )
-                )
-            }
-        }
+    private fun data(
+        name: String,
+        place: Place,
+        forecast: Forecast,
+        text: WidgetText,
+    ): WidgetData {
+        val current = forecast.current
+        val condition = current?.condition?.value
+        val today = forecast.days.firstOrNull()
+        val high = today?.temperatureMax?.value
+        val low = today?.temperatureMin?.value
         return WidgetData(
-            place = place.name.ifBlank { context.getString(R.string.current_location) },
-            temperature = degrees(current?.temperature?.value),
-            condition =
-                current?.condition?.value?.let {
-                    context.getString(Formats.condition(it, current.isDay))
-                },
-            icon = current?.condition?.value?.let { WidgetIcons.of(it, current.isDay) },
-            highLow =
-                today?.let { d ->
-                    val high = degrees(d.temperatureMax?.value)
-                    val low = degrees(d.temperatureMin?.value)
-                    if (high != null && low != null)
-                        context.getString(R.string.widget_high_low, high, low)
-                    else null
-                },
-            hours =
-                forecast?.hours.orEmpty().take(6).mapIndexed { i, h ->
-                    val shown = if (i == 0) current ?: h else h
-                    WidgetHour(
-                        if (i == 0) context.getString(R.string.now)
-                        else Formats.hour(h.time, zone, is24),
-                        WidgetIcons.of(shown.condition?.value, shown.isDay),
-                        degrees(shown.temperature?.value) ?: "–",
-                    )
-                },
-            days =
-                forecast?.days.orEmpty().take(6).mapIndexed { i, d ->
-                    WidgetDay(
-                        when (i) {
-                            0 -> context.getString(R.string.today)
-                            else -> Formats.weekday(d.date)
-                        },
-                        WidgetIcons.of(d.condition?.value, true),
-                        degrees(d.temperatureMax?.value) ?: "–",
-                        degrees(d.temperatureMin?.value) ?: "–",
-                        d.precipitationProbability?.value?.takeIf { it >= 10 }?.let { percent(it) },
-                    )
-                },
-            details = details,
+            place = name,
+            temperature = current?.temperature?.let { text.degrees(it.value) },
+            condition = condition?.let { context.getString(Formats.condition(it, current.isDay)) },
+            icon = condition?.let { WidgetIcons.of(it, current.isDay) },
+            highLow = if (high != null && low != null) text.highLow(high, low) else null,
+            hours = hours(forecast, text),
+            days = days(forecast, text),
+            details = details(current, today, text),
             sunrise = today?.sunrise,
             sunset = today?.sunset,
-            sunriseText = today?.sunrise?.let { Formats.time(it, zone, is24) },
-            sunsetText = today?.sunset?.let { Formats.time(it, zone, is24) },
-            zone = zone,
+            sunriseText = today?.sunrise?.let { text.time(it, place.zone) },
+            sunsetText = today?.sunset?.let { text.time(it, place.zone) },
+            zone = place.zone,
         )
     }
+
+    private fun hours(forecast: Forecast, text: WidgetText): List<WidgetHour> =
+        forecast.hours.take(HOURS).mapIndexed { i, hour ->
+            val shown = if (i == 0) forecast.current ?: hour else hour
+            WidgetHour(
+                text.hour(i, hour.time, forecast.place.zone),
+                WidgetIcons.of(shown.condition?.value, shown.isDay),
+                shown.temperature?.let { text.degrees(it.value) } ?: MISSING,
+            )
+        }
+
+    private fun days(forecast: Forecast, text: WidgetText): List<WidgetDay> =
+        forecast.days.take(DAYS).mapIndexed { i, day ->
+            WidgetDay(
+                text.day(i, day.date),
+                WidgetIcons.of(day.condition?.value, isDay = true),
+                day.temperatureMax?.let { text.degrees(it.value) } ?: MISSING,
+                day.temperatureMin?.let { text.degrees(it.value) } ?: MISSING,
+                day.precipitationProbability
+                    ?.value
+                    ?.takeIf { it >= CHANCE_SHOWN }
+                    ?.let(text::percent),
+            )
+        }
+
+    private fun details(
+        current: HourPoint?,
+        today: DayPoint?,
+        text: WidgetText,
+    ): List<WidgetDetail> =
+        listOfNotNull(
+            today?.precipitationProbability?.let { text.rainChance(it.value) },
+            current?.uvIndex?.let { text.uv(it.value) },
+            current?.windSpeed?.let { text.wind(it.value) },
+            current?.humidity?.let { text.humidity(it.value) },
+            current?.apparentTemperature?.let { text.feelsLike(it.value) },
+            current?.visibility?.let { text.visibility(it.value) },
+        )
 }

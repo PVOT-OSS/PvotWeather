@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Saalim Quadri <danascape@gmail.com>
 // SPDX-License-Identifier: Apache-2.0
 
-package org.prauga.weather
+package org.prauga.weather.places
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,33 +13,31 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import com.prauga.pvot.designsystem.components.PvotScreen
 import com.prauga.pvot.designsystem.components.PvotScreenDefaults
 import com.prauga.pvot.designsystem.components.PvotScreenScaffold
 import com.prauga.pvot.designsystem.navigation.PvotTopBar
+import com.prauga.pvot.designsystem.navigation.rememberPvotTopBarCompact
 import com.prauga.pvot.designsystem.theme.PvotSpacing
 
+/** A sub-screen's list and folding title without a back button, for a pane that is always there. */
 @Composable
-fun SubScreen(
+internal fun PlacesPane(
     title: String,
-    onBack: (() -> Unit)?,
-    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(PvotSpacing.M),
+    verticalArrangement: Arrangement.Vertical,
+    modifier: Modifier = Modifier,
     content: LazyListScope.() -> Unit,
 ) {
-    val state = rememberLazyListState()
-    val compact by remember {
-        derivedStateOf { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 0 }
-    }
+    val list = rememberLazyListState()
+    val compact = rememberPvotTopBarCompact(list)
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    PvotScreenScaffold(topBar = { PvotTopBar(title, onBack = onBack, compact = compact) }) { padding
-        ->
+    PvotScreenScaffold(modifier = modifier, topBar = { PvotTopBar(title, compact = compact) }) {
+        padding ->
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
             PvotScreen(
-                state = state,
+                state = list,
                 contentPadding =
                     PvotScreenDefaults.contentPadding(
                         top = padding.calculateTopPadding() + PvotSpacing.S,

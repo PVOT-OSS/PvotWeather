@@ -19,10 +19,9 @@ private fun unit(@StringRes metric: Int, @StringRes us: Int): String =
 
 @Composable internal fun rainUnit() = unit(R.string.unit_mm, R.string.unit_in)
 
-@Composable internal fun rain(mm: Double) = Formats.precipitation(mm, imperial())
-
 @Composable
-internal fun rainText(mm: Double) = stringResource(R.string.value_unit, rain(mm), rainUnit())
+internal fun rainText(mm: Double) =
+    stringResource(R.string.value_unit, Formats.precipitation(mm, imperial()), rainUnit())
 
 @Composable internal fun snowUnit() = unit(R.string.unit_cm, R.string.unit_in)
 
@@ -33,22 +32,6 @@ internal fun snowDepthText(metres: Double) =
 @Composable internal fun snowfall(cm: Double) = Formats.snowfall(cm, imperial())
 
 @Composable
-internal fun pressureText(hPa: Double) =
-    stringResource(
-        R.string.value_unit,
-        Formats.pressure(hPa, imperial()),
-        unit(R.string.unit_hpa, R.string.unit_inhg),
-    )
-
-@Composable
-internal fun wavesText(metres: Double) =
-    stringResource(
-        R.string.value_unit,
-        Formats.waves(metres, imperial()),
-        unit(R.string.unit_m, R.string.unit_ft),
-    )
-
-@Composable
 internal fun visibilityText(metres: Double) =
     stringResource(
         R.string.value_unit,
@@ -56,6 +39,10 @@ internal fun visibilityText(metres: Double) =
         unit(R.string.unit_km, R.string.unit_mi),
     )
 
-@Composable internal fun flowValue(m3s: Double) = Formats.flow(m3s, imperial())
+@Composable
+internal fun degrees(celsius: Double): Int =
+    Formats.degrees(celsius, LocalUnits.current.temperature)
 
-@Composable internal fun flowUnit() = unit(R.string.unit_m3s, R.string.unit_ft3s)
+@Composable
+internal fun wind(metresPerSecond: Double): Int =
+    Formats.wind(metresPerSecond, LocalUnits.current.wind)

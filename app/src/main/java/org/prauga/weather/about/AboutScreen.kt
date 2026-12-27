@@ -3,7 +3,6 @@
 
 package org.prauga.weather.about
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -13,11 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.prauga.pvot.designsystem.components.PvotSubScreen
 import com.prauga.pvot.designsystem.components.list.PvotListGroup
 import com.prauga.pvot.designsystem.components.list.PvotListRow
 import org.prauga.weather.BuildConfig
 import org.prauga.weather.R
-import org.prauga.weather.SubScreen
 import org.prauga.weather.core.network.WeatherHttp
 
 private data class Link(val title: Int, val summary: Int, val url: String)
@@ -60,9 +59,9 @@ private val app =
     )
 
 @Composable
-fun AboutScreen(onBack: () -> Unit) {
+fun AboutScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
-    SubScreen(stringResource(R.string.about), onBack, Arrangement.spacedBy(20.dp)) {
+    PvotSubScreen(stringResource(R.string.about), onBack, modifier) {
         item {
             Column(Modifier.padding(horizontal = 4.dp)) {
                 Text(
@@ -90,6 +89,7 @@ fun AboutScreen(onBack: () -> Unit) {
     }
 }
 
+@Suppress("UnstableCollections") // Strong skipping compares these lists by instance.
 @Composable
 private fun Links(title: String, links: List<Link>, open: (String) -> Unit) {
     PvotListGroup(title = title) {

@@ -45,7 +45,7 @@ abstract class WeatherGlanceWidget : GlanceAppWidget() {
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        val data = WidgetData.sample(context)
+        val data = WidgetSample.data(context)
         val extra = prepare(context, data, null)
         provideContent { GlanceTheme { WidgetFrame { Body(data, extra) } } }
     }
@@ -126,8 +126,9 @@ class DetailsWidget : WeatherGlanceWidget() {
 
 class SunWidget : WeatherGlanceWidget() {
     override suspend fun prepare(context: Context, data: WidgetData, id: GlanceId?): Bitmap? {
-        val sunrise = data.sunrise ?: return null
-        val sunset = data.sunset ?: return null
+        val sunrise = data.sunrise
+        val sunset = data.sunset
+        if (sunrise == null || sunset == null) return null
         val width =
             id?.let {
                 AppWidgetManager.getInstance(context)

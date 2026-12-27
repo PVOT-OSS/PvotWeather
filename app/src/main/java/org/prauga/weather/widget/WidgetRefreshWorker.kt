@@ -29,11 +29,12 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) :
 
     companion object {
         const val NAME = "widget-refresh"
+        private const val FIRST_RUN_MINUTES = 15L
 
         fun request() =
             // A new widget renders itself; an immediate run would race with that first update.
             PeriodicWorkRequestBuilder<WidgetRefreshWorker>(1, TimeUnit.HOURS)
-                .setInitialDelay(15, TimeUnit.MINUTES)
+                .setInitialDelay(FIRST_RUN_MINUTES, TimeUnit.MINUTES)
                 .setConstraints(
                     Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
                 )

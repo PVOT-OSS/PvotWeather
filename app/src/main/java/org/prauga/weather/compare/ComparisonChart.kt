@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 
@@ -25,6 +26,7 @@ data class Series(val color: Color, val values: List<Double?>)
 
 data class Band(val color: Color, val low: List<Double?>, val high: List<Double?>)
 
+@Suppress("UnstableCollections") // Strong skipping compares these lists by instance.
 @Composable
 fun ComparisonChart(
     series: List<Series>,
@@ -49,48 +51,9 @@ fun ComparisonChart(
             )
         }
         Canvas(Modifier.fillMaxWidth().height(120.dp).padding(vertical = 4.dp)) {
-            val dash = PathEffect.dashPathEffect(floatArrayOf(6f, 6f))
-            listOf(0f, size.height / 2, size.height).forEach { y ->
-                drawLine(grid, Offset(0f, y), Offset(size.width, y), 1.dp.toPx(), pathEffect = dash)
-            }
-            bands.forEach { band ->
-                val count = band.low.size
-                if (count < 2) return@forEach
-                fun x(i: Int) = size.width * i / (count - 1)
-                fun y(v: Double) = size.height * (1 - ((v - min) / (max - min))).toFloat()
-                for (i in 0 until count - 1) {
-                    val l0 = band.low[i] ?: continue
-                    val h0 = band.high.getOrNull(i) ?: continue
-                    val l1 = band.low[i + 1] ?: continue
-                    val h1 = band.high.getOrNull(i + 1) ?: continue
-                    val quad =
-                        Path().apply {
-                            moveTo(x(i), y(h0))
-                            lineTo(x(i + 1), y(h1))
-                            lineTo(x(i + 1), y(l1))
-                            lineTo(x(i), y(l0))
-                            close()
-                        }
-                    drawPath(quad, band.color)
-                }
-            }
-            series.forEach { s ->
-                val count = s.values.size
-                if (count < 2) return@forEach
-                val path = Path()
-                var drawing = false
-                s.values.forEachIndexed { i, v ->
-                    if (v == null) {
-                        drawing = false
-                        return@forEachIndexed
-                    }
-                    val x = size.width * i / (count - 1)
-                    val y = size.height * (1 - ((v - min) / (max - min))).toFloat()
-                    if (drawing) path.lineTo(x, y) else path.moveTo(x, y)
-                    drawing = true
-                }
-                drawPath(path, s.color, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
-            }
+            drawGrid(grid)
+            bands.forEach { drawBand(it, min..max) }
+            series.forEach { drawSeries(it, min..max) }
         }
         Row(Modifier.fillMaxWidth()) {
             Text(
@@ -111,3 +74,57 @@ fun ComparisonChart(
         }
     }
 }
+
+private fun DrawScope.drawGrid(color: Color) {
+    val dash = PathEffect.dashPathEffect(floatArrayOf(DASH, DASH))
+    listOf(0f, size.height / 2, size.height).forEach { y ->
+        drawLine(color, Offset(0f, y), Offset(size.width, y), 1.dp.toPx(), pathEffect = dash)
+    }
+}
+
+private fun DrawScope.x(index: Int, count: Int): Float = size.width * index / (count - 1)
+
+private fun DrawScope.y(value: Double, range: ClosedFloatingPointRange<Double>): Float =
+    size.height * (1 - ((value - range.start) / (range.endInclusive - range.start))).toFloat()
+
+/** Fills between the band's low and high, leaving out the hours that miss either. */
+private fun DrawScope.drawBand(band: Band, range: ClosedFloatingPointRange<Double>) {
+    val edges =
+        band.low.mapIndexed { i, low ->
+            val high = band.high.getOrNull(i)
+            if (low == null || high == null) null else y(low, range) to y(high, range)
+        }
+    edges.zipWithNext().forEachIndexed { i, (from, to) ->
+        if (from != null && to != null) {
+            val start = x(i, edges.size)
+            val end = x(i + 1, edges.size)
+            val quad =
+                Path().apply {
+                    moveTo(start, from.second)
+                    lineTo(end, to.second)
+                    lineTo(end, to.first)
+                    lineTo(start, from.first)
+                    close()
+                }
+            drawPath(quad, band.color)
+        }
+    }
+}
+
+/** Draws the values as a line that breaks where one is missing. */
+private fun DrawScope.drawSeries(series: Series, range: ClosedFloatingPointRange<Double>) {
+    val count = series.values.size
+    if (count < 2) return
+    val path = Path()
+    var drawing = false
+    series.values.forEachIndexed { i, value ->
+        if (value != null) {
+            val point = Offset(x(i, count), y(value, range))
+            if (drawing) path.lineTo(point.x, point.y) else path.moveTo(point.x, point.y)
+        }
+        drawing = value != null
+    }
+    drawPath(path, series.color, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+}
+
+private const val DASH = 6f

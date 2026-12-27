@@ -32,26 +32,10 @@ import org.prauga.weather.core.model.Place
 import org.prauga.weather.core.network.GeocodingApi
 import org.prauga.weather.location.LocateCurrentPlace
 
-sealed interface SearchState {
-    data object Idle : SearchState
+private const val STOP_TIMEOUT_MILLIS = 5_000L
+private const val TYPING_PAUSE_MILLIS = 300L
+private const val MIN_QUERY_LENGTH = 2
 
-    data object Searching : SearchState
-
-    data class Results(val places: List<Place>) : SearchState
-
-    data object Failed : SearchState
-}
-
-data class PlacesUiState(
-    val query: String = "",
-    val search: SearchState = SearchState.Idle,
-    val saved: List<Place> = emptyList(),
-    val selectedId: Long? = null,
-    val locating: Boolean = false,
-    val locateFailed: Boolean = false,
-)
-
-@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class PlacesViewModel
 @Inject
@@ -63,87 +47,94 @@ constructor(
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
-    private val locating = MutableStateFlow(Locating())
-    private val done = Channel<Unit>(Channel.CONFLATED)
+    private val searches = MutableStateFlow(0)
+    private val location = MutableStateFlow(LocationState.IDLE)
+    private val channel = Channel<PlacesEffect>(Channel.BUFFERED)
 
-    val closes: Flow<Unit> = done.receiveAsFlow()
+    val effects: Flow<PlacesEffect> = channel.receiveAsFlow()
 
-    val hasLocationPermission: Boolean
-        get() = locateCurrentPlace.hasPermission
-
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     private val search: Flow<SearchState> =
-        query
-            .map { it.trim() }
-            .distinctUntilChanged()
-            .debounce(300)
-            .flatMapLatest { q ->
-                flow {
-                    if (q.length < 2) {
-                        emit(SearchState.Idle)
-                        return@flow
-                    }
-                    emit(SearchState.Searching)
-                    emit(
-                        try {
-                            SearchState.Results(geocoding.search(q, Locale.getDefault().language))
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            SearchState.Failed
-                        }
-                    )
-                }
+        combine(
+                query.map { it.trim() }.distinctUntilChanged().debounce(TYPING_PAUSE_MILLIS),
+                searches,
+            ) { name, _ ->
+                name
             }
+            .flatMapLatest(::search)
 
     val state: StateFlow<PlacesUiState> =
-        combine(query, search, places.observeAll(), preferences.selectedPlaceId, locating) {
-                q,
-                s,
+        combine(query, search, places.observeAll(), preferences.selectedPlaceId, location) {
+                query,
+                search,
                 saved,
                 selected,
-                l ->
+                location ->
                 PlacesUiState(
-                    query = q,
-                    search = if (q.isBlank()) SearchState.Idle else s,
+                    query = query,
+                    search = if (query.isBlank()) SearchState.Idle else search,
                     saved = saved,
                     selectedId = selected ?: saved.firstOrNull()?.id,
-                    locating = l.running,
-                    locateFailed = l.failed,
+                    location = location,
                 )
             }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlacesUiState())
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+                PlacesUiState(),
+            )
 
-    fun onQueryChange(value: String) = query.update { value }
-
-    fun add(place: Place) {
-        viewModelScope.launch {
-            preferences.selectPlace(places.add(place))
-            done.send(Unit)
+    fun onEvent(event: PlacesEvent) {
+        when (event) {
+            is PlacesEvent.QueryChanged -> query.value = event.query
+            PlacesEvent.SearchRetried -> searches.update { it + 1 }
+            is PlacesEvent.Added -> viewModelScope.launch { select(places.add(event.place)) }
+            is PlacesEvent.Selected -> select(event.place.id)
+            is PlacesEvent.Removed -> viewModelScope.launch { places.remove(event.place.id) }
+            PlacesEvent.MyLocationRequested ->
+                if (locateCurrentPlace.hasPermission) locate()
+                else channel.trySend(PlacesEffect.AskForLocationPermission)
+            is PlacesEvent.LocationPermissionAnswered ->
+                when {
+                    event.granted -> locate()
+                    event.canAskAgain -> location.value = LocationState.DENIED
+                    else -> location.value = LocationState.BLOCKED
+                }
         }
     }
 
-    fun select(place: Place) {
-        preferences.selectPlace(place.id)
-        done.trySend(Unit)
+    private fun select(id: Long) {
+        preferences.selectPlace(id)
+        channel.trySend(PlacesEffect.Close)
     }
 
-    fun remove(place: Place) {
-        viewModelScope.launch { places.remove(place.id) }
-    }
-
-    fun useMyLocation() {
-        if (locating.value.running) return
+    private fun locate() {
+        if (location.value == LocationState.LOCATING) return
+        location.value = LocationState.LOCATING
         viewModelScope.launch {
-            locating.value = Locating(running = true)
             val place = locateCurrentPlace()
-            locating.value = Locating(failed = place == null)
-            if (place != null) select(place)
+            location.value = if (place == null) LocationState.NOT_FOUND else LocationState.IDLE
+            if (place != null) select(place.id)
         }
     }
 
-    fun locationDenied() {
-        locating.value = Locating(failed = true)
+    private fun search(name: String): Flow<SearchState> = flow {
+        if (name.length < MIN_QUERY_LENGTH) {
+            emit(SearchState.Idle)
+        } else {
+            emit(SearchState.Searching)
+            emit(find(name)?.let(SearchState::Results) ?: SearchState.Failed)
+        }
     }
 
-    private data class Locating(val running: Boolean = false, val failed: Boolean = false)
+    // The provider can fail in any way; each of them reads as "the search failed".
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun find(name: String): List<Place>? =
+        try {
+            geocoding.search(name, Locale.getDefault().language)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
 }

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Saalim Quadri <danascape@gmail.com>
 // SPDX-License-Identifier: Apache-2.0
 
+@file:Suppress("MagicNumber") // The numbers are hours of the day and the wave's geometry.
+
 package org.prauga.weather.widget
 
 import android.content.Context
