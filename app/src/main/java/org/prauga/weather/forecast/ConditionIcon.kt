@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Saalim Quadri <danascape@gmail.com>
 // SPDX-License-Identifier: Apache-2.0
 
+@file:Suppress("MagicNumber") // The numbers are the icons' geometry, as fractions of their size.
+
 package org.prauga.weather.forecast
 
 import androidx.compose.foundation.Canvas
@@ -70,44 +72,56 @@ fun ConditionIcon(
     }
 }
 
-private fun DrawScope.precipitation(condition: Condition, s: Float, color: Color, stroke: Stroke) {
-    fun drop(x: Float, y: Float, length: Float = 0.16f) =
-        drawLine(
-            color,
-            Offset(s * x, s * y),
-            Offset(s * (x - 0.05f), s * (y + length)),
-            stroke.width,
-            StrokeCap.Round,
-        )
-    fun flake(x: Float, y: Float) = drawCircle(color, s * 0.045f, Offset(s * x, s * y))
+private class Drops(val xs: List<Float>, val y: Float, val length: Float)
+
+private fun dropsOf(condition: Condition): Drops? =
     when (condition) {
-        Condition.DRIZZLE -> listOf(0.34f, 0.52f, 0.7f).forEach { drop(it, 0.66f, 0.08f) }
+        Condition.DRIZZLE -> Drops(listOf(0.34f, 0.52f, 0.7f), 0.66f, 0.08f)
         Condition.RAIN_SHOWERS,
-        Condition.RAIN -> listOf(0.38f, 0.56f, 0.74f).forEach { drop(it, 0.64f) }
-        Condition.HEAVY_RAIN -> {
-            listOf(0.32f, 0.5f, 0.68f, 0.86f).forEach { drop(it, 0.62f, 0.24f) }
-        }
-        Condition.SLEET -> {
-            drop(0.4f, 0.64f)
-            flake(0.62f, 0.72f)
-        }
+        Condition.RAIN -> Drops(listOf(0.38f, 0.56f, 0.74f), 0.64f, 0.16f)
+        Condition.HEAVY_RAIN -> Drops(listOf(0.32f, 0.5f, 0.68f, 0.86f), 0.62f, 0.24f)
+        Condition.SLEET -> Drops(listOf(0.4f), 0.64f, 0.16f)
+        else -> null
+    }
+
+private fun flakesOf(condition: Condition): List<Offset> =
+    when (condition) {
+        Condition.SLEET -> listOf(Offset(0.62f, 0.72f))
         Condition.SNOW_SHOWERS,
-        Condition.SNOW ->
-            listOf(0.36f to 0.7f, 0.56f to 0.82f, 0.72f to 0.68f).forEach { (x, y) -> flake(x, y) }
+        Condition.SNOW -> listOf(Offset(0.36f, 0.7f), Offset(0.56f, 0.82f), Offset(0.72f, 0.68f))
         Condition.HEAVY_SNOW ->
-            listOf(0.3f to 0.68f, 0.48f to 0.8f, 0.64f to 0.68f, 0.8f to 0.8f, 0.4f to 0.92f)
-                .forEach { (x, y) -> flake(x, y) }
-        Condition.THUNDERSTORM -> {
-            val bolt =
-                Path().apply {
-                    moveTo(s * 0.56f, s * 0.6f)
-                    lineTo(s * 0.44f, s * 0.78f)
-                    lineTo(s * 0.58f, s * 0.78f)
-                    lineTo(s * 0.46f, s * 0.96f)
-                }
-            drawPath(bolt, color, style = stroke)
+            listOf(
+                Offset(0.3f, 0.68f),
+                Offset(0.48f, 0.8f),
+                Offset(0.64f, 0.68f),
+                Offset(0.8f, 0.8f),
+                Offset(0.4f, 0.92f),
+            )
+        else -> emptyList()
+    }
+
+private fun DrawScope.precipitation(condition: Condition, s: Float, color: Color, stroke: Stroke) {
+    dropsOf(condition)?.let { drops ->
+        drops.xs.forEach { x ->
+            drawLine(
+                color,
+                Offset(s * x, s * drops.y),
+                Offset(s * (x - 0.05f), s * (drops.y + drops.length)),
+                stroke.width,
+                StrokeCap.Round,
+            )
         }
-        else -> Unit
+    }
+    flakesOf(condition).forEach { drawCircle(color, s * 0.045f, it * s) }
+    if (condition == Condition.THUNDERSTORM) {
+        val bolt =
+            Path().apply {
+                moveTo(s * 0.56f, s * 0.6f)
+                lineTo(s * 0.44f, s * 0.78f)
+                lineTo(s * 0.58f, s * 0.78f)
+                lineTo(s * 0.46f, s * 0.96f)
+            }
+        drawPath(bolt, color, style = stroke)
     }
 }
 

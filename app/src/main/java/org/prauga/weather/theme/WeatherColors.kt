@@ -8,8 +8,6 @@ import androidx.compose.ui.graphics.Color
 
 @Immutable
 data class WeatherColors(
-    val high: Color,
-    val low: Color,
     val rain: Color,
     val openMeteo: Color,
     val metNorway: Color,
@@ -22,11 +20,10 @@ data class WeatherColors(
     val sunPath: Color,
 )
 
+@Suppress("MagicNumber") // The numbers are the colours.
 object WeatherColorsDefaults {
     val Colors =
         WeatherColors(
-            high = Color(0xFFFF8A3D),
-            low = Color(0xFF4FA3E0),
             rain = Color(0xFF4FA3E0),
             openMeteo = Color(0xFF26C6DA),
             metNorway = Color(0xFFB388FF),
