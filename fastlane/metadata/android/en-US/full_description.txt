@@ -10,16 +10,18 @@ Know what is coming
 • Rain and snow amounts, pressure, cloud layers, thunder, fog, sunshine hours and yesterday's weather
 • How sure the forecast is: MET Norway's likely range and a 40-run ensemble, side by side
 • Weather warnings from MET Norway in Norway
+• Notifications if you want them: new warnings, rain starting within the hour, a daily forecast
+• The next 24 hours of rain in a chart, hour by hour
 • How today compares with the usual high for the date over the past 10 years
 • Air quality and pollutants from two sources, pollen in Europe
 • The moon, the sea (waves, sea temperature, currents) and river flow
 
 Your places
 • Search for any city, or use your location without Google services
-• Celsius or Fahrenheit, and km/h, m/s, mph or knots
+• Your units for temperature, wind, rain and snow, and visibility
 
 Private and open
 • No ads, no accounts, no tracking
-• The app only fetches while you use it
+• The app fetches while you use it, and in the background only for widgets and notifications you turn on
 • Weather data by Open-Meteo.com and MET Norway (CC BY 4.0); place names from GeoNames; past temperatures from ERA5, air quality from CAMS (Copernicus) and river flow from GloFAS
 • Free and open source under the Apache-2.0 licence: github.com/PVOT-OSS/PvotWeather

@@ -5,6 +5,7 @@ package org.prauga.weather.forecast
 
 import androidx.annotation.StringRes
 import org.prauga.weather.R
+import org.prauga.weather.core.model.AlertLevel
 import org.prauga.weather.core.model.Pollen
 
 /** Words for measured values. The numbers are the published limits of each scale. */
@@ -68,6 +69,14 @@ object Levels {
             apparent - actual >= 2 -> R.string.feels_warmer
             actual - apparent >= 2 -> R.string.feels_colder
             else -> R.string.feels_same
+        }
+
+    @StringRes
+    fun alert(level: AlertLevel): Int =
+        when (level) {
+            AlertLevel.YELLOW -> R.string.alert_level_yellow
+            AlertLevel.ORANGE -> R.string.alert_level_orange
+            AlertLevel.RED -> R.string.alert_level_red
         }
 
     @StringRes

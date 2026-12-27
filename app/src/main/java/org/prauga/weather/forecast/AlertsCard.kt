@@ -59,7 +59,7 @@ private fun AlertCard(alert: Alert, zone: ZoneId) {
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    stringResource(alertLevelLabel(alert.level)) + " · " + alert.event,
+                    stringResource(Levels.alert(alert.level)) + " · " + alert.event,
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(
@@ -92,11 +92,4 @@ private fun alertColor(level: AlertLevel) =
         AlertLevel.YELLOW -> WeatherColorsDefaults.Colors.alertYellow
         AlertLevel.ORANGE -> WeatherColorsDefaults.Colors.alertOrange
         AlertLevel.RED -> WeatherColorsDefaults.Colors.alertRed
-    }
-
-private fun alertLevelLabel(level: AlertLevel) =
-    when (level) {
-        AlertLevel.YELLOW -> R.string.alert_level_yellow
-        AlertLevel.ORANGE -> R.string.alert_level_orange
-        AlertLevel.RED -> R.string.alert_level_red
     }

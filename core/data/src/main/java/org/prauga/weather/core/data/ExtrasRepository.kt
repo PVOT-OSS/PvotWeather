@@ -33,6 +33,7 @@ import org.prauga.weather.core.network.Ocean
 import org.prauga.weather.core.network.OpenMeteoExtrasApi
 import org.prauga.weather.core.network.ProviderHttpException
 
+@Suppress("TooManyFunctions") // One way to refresh for each kind of product.
 class ExtrasRepository(
     private val cache: ForecastCacheDao,
     private val metNorway: MetNorwayApi,
@@ -86,11 +87,17 @@ class ExtrasRepository(
         )
     }
 
-    suspend fun refresh(place: Place) = coroutineScope {
-        (metProducts(place) + openMeteoProducts(place)).forEach { (product, load) ->
-            launch { guarded(place, product, load) }
+    suspend fun refresh(place: Place) =
+        refresh(place, metProducts(place) + openMeteoProducts(place))
+
+    /** Only the warnings: the one product MET's terms let an app poll for while it isn't in use. */
+    suspend fun refreshAlerts(place: Place) =
+        refresh(place, metProducts(place).filterKeys { it == ALERTS })
+
+    private suspend fun refresh(place: Place, products: Map<String, suspend () -> Unit>) =
+        coroutineScope {
+            products.forEach { (product, load) -> launch { guarded(place, product, load) } }
         }
-    }
 
     private fun metProducts(place: Place): Map<String, suspend () -> Unit> = buildMap {
         if (Coverage.hasNowcast(place)) {

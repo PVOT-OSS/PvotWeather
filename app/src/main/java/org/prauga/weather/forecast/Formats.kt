@@ -6,6 +6,7 @@ package org.prauga.weather.forecast
 import androidx.annotation.StringRes
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
@@ -31,8 +32,11 @@ object Formats {
             .format(time.atZone(zone))
 
     fun time(time: Instant, zone: ZoneId, is24Hour: Boolean): String =
+        clock(time.atZone(zone).toLocalTime(), is24Hour)
+
+    fun clock(time: LocalTime, is24Hour: Boolean): String =
         DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", Locale.getDefault())
-            .format(time.atZone(zone))
+            .format(time)
 
     fun weekday(date: LocalDate): String =
         date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())

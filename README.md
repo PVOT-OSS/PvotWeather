@@ -24,10 +24,13 @@ Forecasts from Open-Meteo and MET Norway, combined. No ads, no tracking.
 - Rain starting or stopping in the next two hours
 - How sure the forecast is: MET Norway's likely range and a 40-run ensemble
 - Weather warnings from MET Norway in Norway
+- Notifications, off until you turn them on: new warnings, rain starting within the hour and a daily
+  forecast
+- Rain for the next 24 hours, hour by hour, in a chart
 - Today against the usual high for the date over the past 10 years
 - Air quality from two sources, pollen in Europe, the moon, the sea and river flow
 - Search for any city, or use your location without Google services
-- Celsius or Fahrenheit, and km/h, m/s, mph or knots
+- Your units for temperature, wind, rain and snow, and visibility
 - Home screen widgets
 - Built on [Pvot](https://github.com/PVOT-OSS/PvotLib), the design system behind PVOT-OSS's apps
 

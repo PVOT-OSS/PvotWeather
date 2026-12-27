@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Privacy Policy — Weather
 
-_Effective 4 November 2026_
+_Effective 27 December 2026_
 
 Weather (package `org.prauga.weather`) is a weather app published by Saalim Quadri for PVOT-OSS.
 This policy explains what the app does with your data. The [Terms of Service](TermsOfService.md) cover
@@ -31,9 +31,17 @@ Open-Meteo's and MET Norway's own privacy terms apply to what they receive:
 [Open-Meteo terms](https://open-meteo.com/en/terms) and
 [MET Norway terms of service](https://api.met.no/doc/TermsOfService).
 
-The app asks for a place's weather while you use it. If you have a home screen widget, it also
-refreshes about once an hour in the background, sending the selected place's coordinates to
-Open-Meteo only.
+The app asks for a place's weather while you use it. It asks in the background, for the selected
+place only, when:
+
+- you have a home screen widget: about once an hour, Open-Meteo only;
+- you turn on **Rain starting soon** or **Weather warnings**: about every half hour, Open-Meteo for
+  the rain and MET Norway for warnings, and MET Norway only if the place is in Norway;
+- you turn on **Daily forecast**: once a day, Open-Meteo only.
+
+Notifications are off until you turn them on. The app builds them on your phone; no push service is
+involved. In the background it uses the place as it was last saved and doesn't look for your
+location.
 
 ## Your location
 
@@ -53,7 +61,9 @@ searching.
 - **Your saved places**, including the "Current location" place with its coordinates.
 - **Recent forecasts** from Open-Meteo and MET Norway for your places, so the app works offline and
   doesn't ask the services more often than they allow.
-- **Your settings**: units, the selected place and the sources setting.
+- **Your settings**: units, the selected place, notifications and the sources setting.
+- **What it has notified you about**: the kind and area of current warnings and the time of the last
+  rain notification, so it doesn't repeat itself.
 - **Widget state** used to refresh the widgets and their previews. It contains no personal data.
 
 All of this stays on your phone and is deleted when you clear the app's storage or uninstall it.
@@ -64,15 +74,18 @@ and settings) in your device backup and in transfers to a new phone, under your 
 terms. The app itself never uploads it.
 
 Home screen widgets show the selected place and its weather on your home screen, where anyone who
-can see your screen can read them.
+can see your screen can read them. Notifications show the place too.
 
 ## Permissions
 
 - `INTERNET`: to get forecasts from Open-Meteo and MET Norway, as described above.
 - `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`: to find where you are when you tap
   **Use my location**. The app asks only then; you can refuse.
+- `POST_NOTIFICATIONS`: to show the notifications you turn on. The app asks only then; you can
+  refuse.
 - `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`: added by
-  Android's WorkManager library, which the widgets use to refresh. They don't give the app access to
+  Android's WorkManager library, which refreshes the widgets and checks for
+  notifications. They don't give the app access to
   any of your data.
 
 ## Children
