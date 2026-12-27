@@ -6,7 +6,17 @@ plugins {
     alias(libs.plugins.pvot.android.compose)
     alias(libs.plugins.pvot.hilt)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.dependency.guard)
 }
+
+dependencyGuard { configuration("releaseRuntimeClasspath") { tree = true } }
+
+// The baselines record PvotLib from Maven; a source build in PvotLib/ resolves differently.
+val pvotLibFromSource = rootProject.file("PvotLib/settings.gradle.kts").exists()
+
+tasks
+    .matching { it.name.startsWith("dependencyGuard") || it.name.startsWith("dependencyTreeDiff") }
+    .configureEach { enabled = !pvotLibFromSource }
 
 android {
     namespace = "org.prauga.weather"

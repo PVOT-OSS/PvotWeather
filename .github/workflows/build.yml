@@ -17,5 +17,5 @@ jobs:
     uses: PVOT-OSS/workflows/.github/workflows/android-build.yml@main
     with:
       java-version: '21'
-      gradle-tasks: spotlessCheck detekt :quality:konsist:test lintDebug testDebugUnitTest assembleDebug
+      gradle-tasks: spotlessCheck detekt dependencyGuard :quality:konsist:test lintDebug testDebugUnitTest assembleDebug
       upload-artifacts: true

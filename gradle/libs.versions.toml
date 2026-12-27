@@ -24,6 +24,7 @@ spotless = "8.11.0"
 detekt = "2.0.0-alpha.6"
 composeRules = "0.6.8"
 konsist = "0.18.1"
+dependencyGuard = "0.5.0"
 glance = "1.2.0"
 work = "2.12.0"
 
@@ -85,5 +86,6 @@ spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 pvot-hilt = { id = "pvot.hilt" }
+dependency-guard = { id = "com.dropbox.dependency-guard", version.ref = "dependencyGuard" }
 pvot-jvm-library = { id = "pvot.jvm.library" }
 pvot-quality-spotless = { id = "pvot.quality.spotless" }
