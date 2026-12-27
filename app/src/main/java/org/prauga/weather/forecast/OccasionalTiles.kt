@@ -18,6 +18,9 @@ private const val THUNDER_LIKELY = 10.0
 /** Fog cover, in percent, from which the fog tile shows. */
 private const val FOG_PRESENT = 20.0
 
+/** Fresh snow, in centimetres, that doesn't round to nothing. */
+private const val SNOW_WORTH_SAYING = 0.05
+
 internal fun precipitationTile(hours: List<HourPoint>): TileContent? {
     val amounts = hours.mapNotNull { it.precipitation?.value }
     if (amounts.isEmpty()) return null
@@ -70,13 +73,18 @@ internal fun fogTile(current: HourPoint): TileContent? =
 internal fun snowTile(current: HourPoint, hours: List<HourPoint>): TileContent? {
     val depth = current.snowDepth?.value ?: 0.0
     val falling = hours.sumOf { it.snowfall?.value ?: 0.0 }
-    if (depth <= 0 && falling <= 0) return null
+    if (depth <= 0 && falling < SNOW_WORTH_SAYING) return null
     return { modifier ->
         Tile(
             stringResource(R.string.snow),
             snowDepthText(depth),
             modifier,
-            caption = stringResource(R.string.snow_falling, snowfall(falling), snowUnit()),
+            caption =
+                if (falling >= SNOW_WORTH_SAYING) {
+                    stringResource(R.string.snow_falling, snowfall(falling), snowUnit())
+                } else {
+                    ""
+                },
             icon = R.drawable.ic_w_snow,
         )
     }
