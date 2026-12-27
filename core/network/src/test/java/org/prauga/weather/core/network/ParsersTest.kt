@@ -7,6 +7,7 @@ import java.time.Duration
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.prauga.weather.core.model.Provider
@@ -30,6 +31,26 @@ class ParsersTest {
         assertTrue(today.temperatureMax!! >= today.temperatureMin!!)
         assertNotNull(today.sunrise)
         assertEquals(f.hours.first().time.atZone(kolkata).toLocalDate(), today.date)
+    }
+
+    @Test
+    fun openMeteoHasNoSunTimesWhenTheSunStaysDownOrUp() {
+        val body = Fixtures.read("om-blr")
+        val midnights = checkNotNull(Regex("\"time\":(\\[[0-9,]+])").findAll(body).last())
+        val times = midnights.groupValues[1]
+        val nextTimes = Regex("[0-9]+").replace(times) { (it.value.toLong() + 86_400).toString() }
+        fun withSun(rise: String, set: String) =
+            OpenMeteoParser.parse(
+                body
+                    .replace(Regex("\"sunrise\":\\[[0-9.,]+]"), "\"sunrise\":$rise")
+                    .replace(Regex("\"sunset\":\\[[0-9.,]+]"), "\"sunset\":$set")
+            )
+        val polarNight = withSun(times, times)
+        val midnightSun = withSun(times, nextTimes)
+        (polarNight.days + midnightSun.days).forEach {
+            assertNull(it.sunrise)
+            assertNull(it.sunset)
+        }
     }
 
     @Test

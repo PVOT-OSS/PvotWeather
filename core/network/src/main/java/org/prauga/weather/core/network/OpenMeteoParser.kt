@@ -3,6 +3,7 @@
 
 package org.prauga.weather.core.network
 
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.serialization.SerialName
@@ -57,6 +58,7 @@ object OpenMeteoParser {
 
     private fun days(daily: OmDaily, zone: ZoneId): List<ProviderDay> =
         daily.time.indices.map { i ->
+            val sun = sunTimes(daily.sunrise.at(i), daily.sunset.at(i))
             ProviderDay(
                 date = Instant.ofEpochSecond(daily.time[i]).atZone(zone).toLocalDate(),
                 temperatureMax = daily.temperatureMax.at(i),
@@ -68,10 +70,21 @@ object OpenMeteoParser {
                 snowfallSum = daily.snowfallSum.at(i),
                 sunshineSeconds = daily.sunshine.at(i),
                 daylightSeconds = daily.daylight.at(i),
-                sunrise = daily.sunrise.at(i)?.let { Instant.ofEpochSecond(it.toLong()) },
-                sunset = daily.sunset.at(i)?.let { Instant.ofEpochSecond(it.toLong()) },
+                sunrise = sun?.start,
+                sunset = sun?.endInclusive,
             )
         }
+
+    /**
+     * When the sun is up, or null on days it never rises or never sets: Open-Meteo gives those the
+     * same time twice, or two times a whole day apart.
+     */
+    private fun sunTimes(sunrise: Double?, sunset: Double?): ClosedRange<Instant>? {
+        if (sunrise == null || sunset == null) return null
+        val rise = Instant.ofEpochSecond(sunrise.toLong())
+        val set = Instant.ofEpochSecond(sunset.toLong())
+        return (rise..set).takeIf { set > rise && Duration.between(rise, set) < Duration.ofDays(1) }
+    }
 
     private fun current(c: OmCurrent, hours: List<ProviderHour>): ProviderHour {
         val hour = hours.lastOrNull { !it.time.isAfter(Instant.ofEpochSecond(c.time)) }
