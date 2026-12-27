@@ -1,20 +1,19 @@
 Weather builds every forecast from two free, open sources at once: Open-Meteo and MET Norway. Where both have a value it shows their average, and you can always see what each one said.
 
 One forecast from two sources
-• Temperature, feels like, rain, wind, humidity, UV and visibility, hour by hour and for 16 days
+• Temperature and rain hour by hour for the next 24 hours, and highs, lows and the chance of rain for 10 days
+• Feels like, wind, humidity, UV index, visibility, sunrise and sunset
 • A small dot where the two sources disagree; tap the temperature to see both values
 • Compare sources: both forecasts side by side for the next 48 hours, and their highs and lows
 
 Know what is coming
 • Rain starting or stopping in the next two hours, from radar in the Nordics and from 15-minute forecasts elsewhere
-• Rain and snow amounts, pressure, cloud layers, thunder, fog, sunshine hours and yesterday's weather
-• How sure the forecast is: MET Norway's likely range and a 40-run ensemble, side by side
+• Thunder, fog and snow when they matter, and yesterday's weather next to today's
+• How sure the forecast is: MET Norway's likely range and a 40-run ensemble, in Compare sources
 • Weather warnings from the national services: MET Norway, the US National Weather Service, and elsewhere those gathered by the WMO
 • Notifications if you want them: new warnings, rain starting within the hour, a daily forecast
 • The next 24 hours of rain in a chart, hour by hour
-• How today compares with the usual high for the date over the past 10 years
 • Air quality and pollutants from two sources, pollen in Europe
-• The moon, the sea (waves, sea temperature, currents) and river flow
 
 Your places
 • Search for any city, or use your location without Google services
@@ -24,5 +23,5 @@ Your places
 Private and open
 • No ads, no accounts, no tracking
 • The app fetches while you use it, and in the background only for widgets and notifications you turn on
-• Weather data by Open-Meteo.com and MET Norway (CC BY 4.0); place names from GeoNames; past temperatures from ERA5, air quality from CAMS (Copernicus) and river flow from GloFAS
+• Weather data by Open-Meteo.com and MET Norway (CC BY 4.0); place names from GeoNames; air quality from CAMS (Copernicus)
 • Free and open source under the Apache-2.0 licence: github.com/PVOT-OSS/PvotWeather

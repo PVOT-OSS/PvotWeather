@@ -19,7 +19,9 @@ Forecasts from Open-Meteo and MET Norway, combined. No ads, no tracking.
 
 - One forecast from two free, open sources: where both have a value it shows their average, and
   you can always see what each one said
-- Temperature, feels like, rain, wind, humidity, UV and visibility, hour by hour and for 16 days
+- Temperature and rain hour by hour for the next 24 hours, and highs, lows and the chance of rain for
+  10 days
+- Feels like, wind, humidity, UV index, visibility, sunrise and sunset
 - Compare sources: both forecasts side by side for the next 48 hours
 - Rain starting or stopping in the next two hours
 - How sure the forecast is: MET Norway's likely range and a 40-run ensemble
@@ -28,8 +30,7 @@ Forecasts from Open-Meteo and MET Norway, combined. No ads, no tracking.
 - Notifications, off until you turn them on: new warnings, rain starting within the hour and a daily
   forecast
 - Rain for the next 24 hours, hour by hour, in a chart
-- Today against the usual high for the date over the past 10 years
-- Air quality from two sources, pollen in Europe, the moon, the sea and river flow
+- Air quality from two sources, pollen in Europe
 - Search for any city, or use your location without Google services
 - Your units for temperature, wind, rain and snow, and visibility
 - Home screen widgets, each with its own place and background opacity
