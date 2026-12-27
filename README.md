@@ -51,7 +51,8 @@ look at to Open-Meteo and MET Norway, and nothing else about you. See the
 ## Building
 
 You need JDK 21 and the Android SDK (`ANDROID_HOME` set). PvotLib comes from its
-[Maven repository](https://pvot-oss.github.io/PvotLib/maven), so no account or token is needed.
+[Maven repository](https://pvot-oss.github.io/PvotLib/maven), so no account or token is needed. To
+build it from source instead, clone it into `PvotLib/`.
 
 ```sh
 ./gradlew assembleDebug
@@ -68,8 +69,14 @@ to reproduce it, the app version, the place you were looking at and your device 
 version.
 
 Sign off your commits (`git commit -s`, [DCO](https://developercertificate.org/)). Every file
-carries an SPDX header; CI runs [REUSE](https://reuse.software/) and
-[pre-commit](https://pre-commit.com/) checks on each pull request. UI changes follow the
+carries an SPDX header, checked with [REUSE](https://reuse.software/). Run what CI runs before you
+open a pull request; `./gradlew spotlessApply` fixes formatting:
+
+```sh
+./gradlew spotlessCheck detekt dependencyGuard :quality:konsist:test lintDebug testDebugUnitTest assembleDebug
+```
+
+UI changes follow the
 [Pvot design system](https://github.com/PVOT-OSS/PvotLib/blob/main/docs/GUIDE.md).
 
 ## Credits
