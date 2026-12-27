@@ -18,16 +18,11 @@ private const val STOP_TIMEOUT_MILLIS = 5_000L
 data class SettingsUiState(val units: Units = Units(), val independentSources: Boolean = false)
 
 @HiltViewModel
-class SettingsViewModel @Inject constructor(private val preferences: WeatherPreferences) :
-    ViewModel() {
+class SettingsViewModel
+@Inject
+constructor(private val preferences: WeatherPreferences, units: UnitsSource) : ViewModel() {
     val state: StateFlow<SettingsUiState> =
-        combine(
-                preferences.temperatureUnit,
-                preferences.windUnit,
-                preferences.independentSources,
-            ) { temperature, wind, independent ->
-                SettingsUiState(Units(temperature, wind), independent)
-            }
+        combine(units.units, preferences.independentSources, ::SettingsUiState)
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
@@ -38,6 +33,8 @@ class SettingsViewModel @Inject constructor(private val preferences: WeatherPref
         when (event) {
             is SettingsEvent.TemperatureUnitPicked -> preferences.setTemperatureUnit(event.unit)
             is SettingsEvent.WindUnitPicked -> preferences.setWindUnit(event.unit)
+            is SettingsEvent.PrecipitationUnitPicked -> preferences.setPrecipitationUnit(event.unit)
+            is SettingsEvent.DistanceUnitPicked -> preferences.setDistanceUnit(event.unit)
             is SettingsEvent.IndependentSourcesChanged ->
                 preferences.setIndependentSources(event.enabled)
         }

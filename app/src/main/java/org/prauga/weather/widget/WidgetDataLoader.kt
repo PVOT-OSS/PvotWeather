@@ -10,13 +10,12 @@ import kotlinx.coroutines.flow.first
 import org.prauga.weather.R
 import org.prauga.weather.core.data.ForecastRepository
 import org.prauga.weather.core.data.SelectedPlace
-import org.prauga.weather.core.data.WeatherPreferences
 import org.prauga.weather.core.model.DayPoint
 import org.prauga.weather.core.model.Forecast
 import org.prauga.weather.core.model.HourPoint
 import org.prauga.weather.core.model.Place
 import org.prauga.weather.forecast.Formats
-import org.prauga.weather.settings.Units
+import org.prauga.weather.settings.UnitsSource
 
 private const val HOURS = 6
 private const val DAYS = 6
@@ -31,17 +30,16 @@ class WidgetDataLoader
 constructor(
     @ApplicationContext private val context: Context,
     private val selected: SelectedPlace,
-    private val preferences: WeatherPreferences,
+    private val units: UnitsSource,
     private val forecasts: ForecastRepository,
 ) {
     suspend fun load(): WidgetData {
         val place =
             selected.place.first() ?: return WidgetData(context.getString(R.string.no_places))
-        val units = Units(preferences.temperatureUnit.first(), preferences.windUnit.first())
         val name = place.name.ifBlank { context.getString(R.string.current_location) }
         val forecast = forecasts.observe(place).first().forecast
         return if (forecast == null) WidgetData(name, zone = place.zone)
-        else data(name, place, forecast, WidgetText(context, units))
+        else data(name, place, forecast, WidgetText(context, units.units.first()))
     }
 
     private fun data(

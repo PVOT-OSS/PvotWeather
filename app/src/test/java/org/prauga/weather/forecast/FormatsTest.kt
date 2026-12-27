@@ -5,6 +5,8 @@ package org.prauga.weather.forecast
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.prauga.weather.core.model.DistanceUnit
+import org.prauga.weather.core.model.PrecipitationUnit
 import org.prauga.weather.core.model.TemperatureUnit
 import org.prauga.weather.core.model.WindUnit
 
@@ -22,16 +24,19 @@ class FormatsTest {
         assertEquals(10, Formats.wind(10.0, WindUnit.METRES_PER_SECOND))
         assertEquals(22, Formats.wind(10.0, WindUnit.MILES_PER_HOUR))
         assertEquals(19, Formats.wind(10.0, WindUnit.KNOTS))
+        assertEquals(0, Formats.wind(0.2, WindUnit.BEAUFORT))
+        assertEquals(5, Formats.wind(10.0, WindUnit.BEAUFORT))
+        assertEquals(12, Formats.wind(33.0, WindUnit.BEAUFORT))
     }
 
     @Test
-    fun usUnitsFollowFahrenheit() {
-        assertEquals("0.50", Formats.precipitation(12.7, imperial = true))
-        assertEquals("13", Formats.precipitation(12.7, imperial = false))
-        assertEquals("12", Formats.snowDepth(0.30, imperial = true))
-        assertEquals("30", Formats.snowDepth(0.30, imperial = false))
-        assertEquals("2.0", Formats.snowfall(5.08, imperial = true))
-        assertEquals("6.2", Formats.visibility(10_000.0, imperial = true))
-        assertEquals("10", Formats.visibility(10_000.0, imperial = false))
+    fun precipitationSnowAndVisibility() {
+        assertEquals("0.50", Formats.precipitation(12.7, PrecipitationUnit.INCHES))
+        assertEquals("13", Formats.precipitation(12.7, PrecipitationUnit.MILLIMETRES))
+        assertEquals("12", Formats.snowDepth(0.30, PrecipitationUnit.INCHES))
+        assertEquals("30", Formats.snowDepth(0.30, PrecipitationUnit.MILLIMETRES))
+        assertEquals("2.0", Formats.snowfall(5.08, PrecipitationUnit.INCHES))
+        assertEquals("6.2", Formats.visibility(10_000.0, DistanceUnit.MILES))
+        assertEquals("10", Formats.visibility(10_000.0, DistanceUnit.KILOMETRES))
     }
 }

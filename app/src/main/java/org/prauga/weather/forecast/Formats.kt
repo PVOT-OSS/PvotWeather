@@ -13,6 +13,8 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import org.prauga.weather.R
 import org.prauga.weather.core.model.Condition
+import org.prauga.weather.core.model.DistanceUnit
+import org.prauga.weather.core.model.PrecipitationUnit
 import org.prauga.weather.core.model.TemperatureUnit
 import org.prauga.weather.core.model.WindUnit
 
@@ -23,10 +25,6 @@ object Formats {
 
     fun wind(metresPerSecond: Double, unit: WindUnit = WindUnit.KILOMETRES_PER_HOUR): Int =
         unit.fromMetresPerSecond(metresPerSecond).roundToInt()
-
-    private fun km(metres: Double): String =
-        if (metres >= WHOLE_FROM * METRES_PER_KM) (metres / METRES_PER_KM).roundToInt().toString()
-        else String.format(Locale.getDefault(), "%.1f", metres / METRES_PER_KM)
 
     fun hour(time: Instant, zone: ZoneId, is24Hour: Boolean): String =
         DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h a", Locale.getDefault())
@@ -62,19 +60,30 @@ object Formats {
         if (value >= WHOLE_FROM) value.roundToInt().toString()
         else String.format(Locale.getDefault(), "%.1f", value)
 
-    fun precipitation(mm: Double, imperial: Boolean): String =
-        if (imperial) decimals(mm / MM_PER_INCH, 2) else millimetres(mm)
+    fun precipitation(mm: Double, unit: PrecipitationUnit): String =
+        when (unit) {
+            PrecipitationUnit.MILLIMETRES -> millimetres(mm)
+            PrecipitationUnit.INCHES -> decimals(mm / MM_PER_INCH, 2)
+        }
 
-    fun snowDepth(metres: Double, imperial: Boolean): String =
-        (if (imperial) metres * INCHES_PER_METRE else metres * CM_PER_METRE).roundToInt().toString()
+    fun snowDepth(metres: Double, unit: PrecipitationUnit): String =
+        when (unit) {
+                PrecipitationUnit.MILLIMETRES -> metres * CM_PER_METRE
+                PrecipitationUnit.INCHES -> metres * INCHES_PER_METRE
+            }
+            .roundToInt()
+            .toString()
 
-    fun snowfall(cm: Double, imperial: Boolean): String =
-        decimals(if (imperial) cm / CM_PER_INCH else cm, 1)
+    fun snowfall(cm: Double, unit: PrecipitationUnit): String =
+        decimals(if (unit == PrecipitationUnit.INCHES) cm / CM_PER_INCH else cm, 1)
 
-    fun visibility(metres: Double, imperial: Boolean): String {
-        if (!imperial) return km(metres)
-        val miles = metres / METRES_PER_MILE
-        return if (miles >= WHOLE_FROM) miles.roundToInt().toString() else decimals(miles, 1)
+    fun visibility(metres: Double, unit: DistanceUnit): String {
+        val value =
+            when (unit) {
+                DistanceUnit.KILOMETRES -> metres / METRES_PER_KM
+                DistanceUnit.MILES -> metres / METRES_PER_MILE
+            }
+        return if (value >= WHOLE_FROM) value.roundToInt().toString() else decimals(value, 1)
     }
 
     private fun decimals(value: Double, places: Int): String =
@@ -82,7 +91,7 @@ object Formats {
 
     /** Amounts from here up are shown without decimals. */
     private const val WHOLE_FROM = 10
-    private const val METRES_PER_KM = 1000
+    private const val METRES_PER_KM = 1000.0
     private const val CM_PER_METRE = 100
     private const val MM_PER_INCH = 25.4
     private const val CM_PER_INCH = 2.54

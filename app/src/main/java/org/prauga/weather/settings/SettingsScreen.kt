@@ -3,25 +3,15 @@
 
 package org.prauga.weather.settings
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prauga.pvot.designsystem.components.PvotSubScreen
 import com.prauga.pvot.designsystem.components.list.PvotListGroup
-import com.prauga.pvot.designsystem.components.list.PvotListRow
 import com.prauga.pvot.designsystem.components.list.PvotSwitchRow
 import org.prauga.weather.R
-import org.prauga.weather.core.model.TemperatureUnit
-import org.prauga.weather.core.model.WindUnit
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
@@ -36,36 +26,7 @@ private fun SettingsContent(
     onBack: () -> Unit,
 ) {
     PvotSubScreen(stringResource(R.string.settings), onBack) {
-        item {
-            PvotListGroup(title = stringResource(R.string.temperature)) {
-                TemperatureUnit.entries.forEach { unit ->
-                    item {
-                        Choice(stringResource(unit.label), unit == state.units.temperature) {
-                            onEvent(SettingsEvent.TemperatureUnitPicked(unit))
-                        }
-                    }
-                }
-            }
-        }
-        item {
-            Text(
-                stringResource(R.string.units_follow),
-                modifier = Modifier.padding(horizontal = 4.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        item {
-            PvotListGroup(title = stringResource(R.string.wind_speed_unit)) {
-                WindUnit.entries.forEach { unit ->
-                    item {
-                        Choice(stringResource(unit.symbol), unit == state.units.wind) {
-                            onEvent(SettingsEvent.WindUnitPicked(unit))
-                        }
-                    }
-                }
-            }
-        }
+        item { UnitSettings(state.units, onEvent) }
         item {
             PvotListGroup(title = stringResource(R.string.sources)) {
                 item {
@@ -79,17 +40,4 @@ private fun SettingsContent(
             }
         }
     }
-}
-
-@Composable
-private fun Choice(title: String, selected: Boolean, onClick: () -> Unit) {
-    PvotListRow(
-        title = title,
-        trailing =
-            if (selected) {
-                { Icon(painterResource(R.drawable.ic_check), contentDescription = null) }
-            } else null,
-        selected = selected,
-        onClick = onClick,
-    )
 }

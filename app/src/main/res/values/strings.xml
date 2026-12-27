@@ -202,7 +202,6 @@
     <string name="about_licence">Licence</string>
     <string name="about_licence_summary">Apache License 2.0</string>
     <string name="temperature">Temperature</string>
-    <string name="units_follow">With Fahrenheit, rain and snow are in inches, pressure in inHg, visibility in miles and waves in feet.</string>
     <string name="wind_speed_unit">Wind speed</string>
     <string name="sources">Sources</string>
     <string name="independent_sources">Independent sources in the Nordics</string>
@@ -215,6 +214,14 @@
     <string name="unit_ms">m/s</string>
     <string name="unit_mph">mph</string>
     <string name="unit_knots">knots</string>
+    <string name="unit_beaufort">Bft</string>
+    <string name="unit_beaufort_name">Beaufort</string>
+    <string name="unit_mm_name">Millimetres (mm)</string>
+    <string name="unit_in_name">Inches (in)</string>
+    <string name="unit_km_name">Kilometres (km)</string>
+    <string name="unit_mi_name">Miles (mi)</string>
+    <string name="units">Units</string>
+    <string name="rain_and_snow">Rain and snow</string>
     <string name="places">Places</string>
     <string name="current_location">Current location</string>
     <string name="no_places">Add a place to see its weather.</string>

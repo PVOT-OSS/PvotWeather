@@ -9,7 +9,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import org.prauga.weather.R
-import org.prauga.weather.core.model.TemperatureUnit
 import org.prauga.weather.forecast.Formats
 import org.prauga.weather.forecast.Levels
 import org.prauga.weather.settings.Units
@@ -19,7 +18,6 @@ import org.prauga.weather.settings.symbol
 @Suppress("TooManyFunctions") // One per kind of value.
 internal class WidgetText(private val context: Context, private val units: Units) {
     private val is24 = DateFormat.is24HourFormat(context)
-    private val imperial = units.temperature == TemperatureUnit.FAHRENHEIT
 
     fun degrees(celsius: Double): String = "${Formats.degrees(celsius, units.temperature)}°"
 
@@ -69,8 +67,8 @@ internal class WidgetText(private val context: Context, private val units: Units
             R.string.visibility,
             context.getString(
                 R.string.value_unit,
-                Formats.visibility(metres, imperial),
-                context.getString(if (imperial) R.string.unit_mi else R.string.unit_km),
+                Formats.visibility(metres, units.distance),
+                context.getString(units.distance.symbol),
             ),
         )
 
