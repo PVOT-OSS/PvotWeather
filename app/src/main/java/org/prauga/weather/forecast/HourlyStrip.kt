@@ -32,7 +32,7 @@ private const val HOURS_SHOWN = 25
 private const val CHANCE_SHOWN = 20
 
 /** Rain, in millimetres, from which an hour shows it. */
-private const val AMOUNT_SHOWN = 0.1
+internal const val AMOUNT_SHOWN = 0.1
 
 @Composable
 internal fun HourlyStrip(forecast: Forecast) {

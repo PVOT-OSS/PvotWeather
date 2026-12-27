@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import org.prauga.weather.core.data.Extras
 import org.prauga.weather.core.model.Forecast
 
-private const val HOURS_AHEAD = 24
+internal const val HOURS_AHEAD = 24
 
 @Composable
 internal fun Tiles(forecast: Forecast, extras: Extras, onOpenAirQuality: () -> Unit) {
@@ -32,7 +32,8 @@ internal fun Tiles(forecast: Forecast, extras: Extras, onOpenAirQuality: () -> U
             humidityTile(current),
             visibilityTile(current),
             sunTile(forecast),
-            precipitationTile(next24),
+            // With rain ahead the chart says it, and more.
+            if (rainAhead(forecast) == null) precipitationTile(next24) else null,
             thunderTile(forecast.hours),
             fogTile(current),
             snowTile(current, next24),

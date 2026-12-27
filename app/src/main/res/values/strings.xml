@@ -47,6 +47,9 @@
     <string name="unit_cm">cm</string>
     <string name="unit_km">km</string>
     <string name="unit_mi">mi</string>
+    <string name="rain_chart_title">Rain in the next 24 hours</string>
+    <string name="rain_chart_most">Most around %2$s, %1$s</string>
+    <string name="rain_chart_description">Rain in the next 24 hours: %1$s in all, most around %3$s with %2$s</string>
     <string name="precipitation_next_24">In the next 24 hours</string>
     <string name="thunder">Thunder</string>
     <string name="thunder_possible">Possible in the next 12 hours</string>

@@ -204,6 +204,7 @@ private fun ForecastContent(
         if (state.failed.containsAll(Provider.entries)) item { RefreshFailed(onRefresh) }
         if (state.extras.alerts.isNotEmpty())
             item { AlertsCard(state.extras.alerts, forecast.place.zone) }
+        rainAhead(forecast)?.let { item { RainChart(forecast, it) } }
         item { DaysCard(forecast) }
         item { Tiles(forecast, state.extras, onOpenAirQuality) }
         item { Footer(state) }
