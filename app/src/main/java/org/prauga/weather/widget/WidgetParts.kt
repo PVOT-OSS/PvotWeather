@@ -26,6 +26,7 @@ import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.ColumnScope
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
@@ -39,12 +40,19 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import org.prauga.weather.MainActivity
+import org.prauga.weather.R
 
+/** A widget's background, [opacity] percent opaque, with its [content]. */
 @Composable
-fun WidgetFrame(content: @Composable ColumnScope.() -> Unit) {
+fun WidgetFrame(opacity: Int = WidgetSettings.OPAQUE, content: @Composable ColumnScope.() -> Unit) {
     Column(
         GlanceModifier.fillMaxSize()
-            .background(GlanceTheme.colors.widgetBackground)
+            .background(
+                ImageProvider(R.drawable.widget_background),
+                alpha = opacity / WidgetSettings.OPAQUE.toFloat(),
+                contentScale = ContentScale.FillBounds,
+                colorFilter = ColorFilter.tint(GlanceTheme.colors.widgetBackground),
+            )
             .cornerRadius(24.dp)
             .padding(16.dp)
             .clickable(actionStartActivity<MainActivity>()),

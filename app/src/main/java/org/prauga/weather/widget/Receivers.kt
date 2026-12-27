@@ -21,6 +21,16 @@ abstract class WeatherWidgetReceiver : GlanceAppWidgetReceiver() {
         super.onDisabled(context)
         WidgetScheduler.sync(context)
     }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        WidgetEntryPoint.of(context).widgetSettings().remove(appWidgetIds)
+    }
+
+    override fun onRestored(context: Context, oldWidgetIds: IntArray, newWidgetIds: IntArray) {
+        super.onRestored(context, oldWidgetIds, newWidgetIds)
+        WidgetEntryPoint.of(context).widgetSettings().move(oldWidgetIds, newWidgetIds)
+    }
 }
 
 class ForecastWidgetReceiver : WeatherWidgetReceiver() {
@@ -53,11 +63,15 @@ object WidgetScheduler {
             SunWidgetReceiver::class.java,
         )
 
-    fun sync(context: Context) {
+    /** The ids of every widget on the home screen. */
+    fun widgetIds(context: Context): List<Int> {
         val manager = AppWidgetManager.getInstance(context)
-        val count = receivers.sumOf { manager.getAppWidgetIds(ComponentName(context, it)).size }
+        return receivers.flatMap { manager.getAppWidgetIds(ComponentName(context, it)).asList() }
+    }
+
+    fun sync(context: Context) {
         val work = WorkManager.getInstance(context)
-        if (count > 0) {
+        if (widgetIds(context).isNotEmpty()) {
             work.enqueueUniquePeriodicWork(
                 WidgetRefreshWorker.NAME,
                 ExistingPeriodicWorkPolicy.KEEP,

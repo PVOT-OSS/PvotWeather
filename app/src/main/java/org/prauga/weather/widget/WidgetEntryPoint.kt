@@ -9,7 +9,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import org.prauga.weather.core.data.ForecastRepository
-import org.prauga.weather.core.data.SelectedPlace
 
 /** Glance and WorkManager create widgets and workers themselves, so they look up what they need. */
 @EntryPoint
@@ -19,7 +18,9 @@ internal interface WidgetEntryPoint {
 
     fun forecasts(): ForecastRepository
 
-    fun selectedPlace(): SelectedPlace
+    fun widgetPlaces(): WidgetPlaces
+
+    fun widgetSettings(): WidgetSettingsStore
 
     companion object {
         fun of(context: Context): WidgetEntryPoint =

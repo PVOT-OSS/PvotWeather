@@ -146,6 +146,11 @@
     <string name="widget_details_description">Chance of rain, UV index, wind and humidity</string>
     <string name="widget_sun">Sunrise and sunset</string>
     <string name="widget_sun_description">Where the sun is between sunrise and sunset</string>
+    <string name="widget_settings">Widget</string>
+    <string name="widget_place">Place</string>
+    <string name="widget_place_app">Same as the app</string>
+    <string name="widget_place_app_summary">Follows the place you pick in Weather</string>
+    <string name="widget_opacity">Background opacity</string>
     <string name="widget_high_low">H:%1$s  L:%2$s</string>
     <string name="widget_rain_chance">Rain</string>
     <string name="widget_sunrise">Sunrise</string>

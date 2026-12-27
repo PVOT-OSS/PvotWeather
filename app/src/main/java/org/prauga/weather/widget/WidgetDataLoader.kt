@@ -6,10 +6,13 @@ package org.prauga.weather.widget
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import org.prauga.weather.R
 import org.prauga.weather.core.data.ForecastRepository
-import org.prauga.weather.core.data.SelectedPlace
 import org.prauga.weather.core.model.DayPoint
 import org.prauga.weather.core.model.Forecast
 import org.prauga.weather.core.model.HourPoint
@@ -24,23 +27,28 @@ private const val DAYS = 6
 private const val CHANCE_SHOWN = 10
 private const val MISSING = "–"
 
-/** Reads what the widgets show from the cached forecast of the selected place. */
+/** Reads what a widget shows from the cached forecast of its place. */
 class WidgetDataLoader
 @Inject
 constructor(
     @ApplicationContext private val context: Context,
-    private val selected: SelectedPlace,
+    private val places: WidgetPlaces,
     private val units: UnitsSource,
     private val forecasts: ForecastRepository,
 ) {
-    suspend fun load(): WidgetData {
-        val place =
-            selected.place.first() ?: return WidgetData(context.getString(R.string.no_places))
-        val name = place.name.ifBlank { context.getString(R.string.current_location) }
-        val forecast = forecasts.observe(place).first().forecast
-        return if (forecast == null) WidgetData(name, zone = place.zone)
-        else data(name, place, forecast, WidgetText(context, units.units.first()))
-    }
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observe(widgetId: Int): Flow<WidgetData> =
+        places.observe(widgetId).flatMapLatest { place ->
+            if (place == null) flowOf(WidgetData(context.getString(R.string.no_places)))
+            else observe(place)
+        }
+
+    private fun observe(place: Place): Flow<WidgetData> =
+        combine(units.units, forecasts.observe(place)) { units, snapshot ->
+            val name = place.name.ifBlank { context.getString(R.string.current_location) }
+            snapshot.forecast?.let { data(name, place, it, WidgetText(context, units)) }
+                ?: WidgetData(name, zone = place.zone)
+        }
 
     private fun data(
         name: String,

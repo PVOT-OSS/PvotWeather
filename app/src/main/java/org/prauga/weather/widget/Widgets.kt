@@ -7,6 +7,8 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -32,6 +34,8 @@ import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.width
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import org.prauga.weather.R
 
 abstract class WeatherGlanceWidget : GlanceAppWidget() {
@@ -39,9 +43,20 @@ abstract class WeatherGlanceWidget : GlanceAppWidget() {
     override val previewSizeMode: PreviewSizeMode = SizeMode.Single
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val data = WidgetEntryPoint.of(context).widgetDataLoader().load()
-        val extra = prepare(context, data, id)
-        provideContent { GlanceTheme { WidgetFrame { Body(data, extra) } } }
+        val widgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
+        val dependencies = WidgetEntryPoint.of(context)
+        val views =
+            combine(
+                dependencies.widgetDataLoader().observe(widgetId),
+                dependencies.widgetSettings().observe(widgetId),
+            ) { data, settings ->
+                View(data, prepare(context, data, id), settings.opacity)
+            }
+        val first = views.first()
+        provideContent {
+            val view by views.collectAsState(first)
+            GlanceTheme { WidgetFrame(view.opacity) { Body(view.data, view.bitmap) } }
+        }
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
@@ -49,6 +64,8 @@ abstract class WeatherGlanceWidget : GlanceAppWidget() {
         val extra = prepare(context, data, null)
         provideContent { GlanceTheme { WidgetFrame { Body(data, extra) } } }
     }
+
+    private class View(val data: WidgetData, val bitmap: Bitmap?, val opacity: Int)
 
     protected open suspend fun prepare(context: Context, data: WidgetData, id: GlanceId?): Bitmap? =
         null

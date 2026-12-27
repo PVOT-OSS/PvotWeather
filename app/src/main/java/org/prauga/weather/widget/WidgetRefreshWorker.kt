@@ -18,11 +18,14 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) :
 
     override suspend fun doWork(): Result {
         val dependencies = WidgetEntryPoint.of(applicationContext)
-        val place = dependencies.selectedPlace().place.first()
-        // MET's terms: no fetching while the app is not in use, so the widget refreshes Open-Meteo
-        // only.
-        if (place != null)
-            dependencies.forecasts().refresh(place, providers = setOf(Provider.OPEN_METEO))
+        val places =
+            WidgetScheduler.widgetIds(applicationContext)
+                .mapNotNull { dependencies.widgetPlaces().observe(it).first() }
+                .distinct()
+        // MET's terms: no fetching while the app is not in use, so widgets refresh Open-Meteo only.
+        places.forEach {
+            dependencies.forecasts().refresh(it, providers = setOf(Provider.OPEN_METEO))
+        }
         WeatherGlanceWidget.updateAll(applicationContext)
         return Result.success()
     }

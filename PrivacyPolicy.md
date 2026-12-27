@@ -31,16 +31,16 @@ Open-Meteo's and MET Norway's own privacy terms apply to what they receive:
 [Open-Meteo terms](https://open-meteo.com/en/terms) and
 [MET Norway terms of service](https://api.met.no/doc/TermsOfService).
 
-The app asks for a place's weather while you use it. It asks in the background, for the selected
-place only, when:
+The app asks for a place's weather while you use it. It asks in the background when:
 
-- you have a home screen widget: about once an hour, Open-Meteo only;
+- you have home screen widgets: about once an hour for the places they show, Open-Meteo only;
 - you turn on **Rain starting soon** or **Weather warnings**: about every half hour, Open-Meteo for
   the rain and MET Norway for warnings, and MET Norway only if the place is in Norway;
 - you turn on **Daily forecast**: once a day, Open-Meteo only.
 
 Notifications are off until you turn them on. The app builds them on your phone; no push service is
-involved. In the background it uses the place as it was last saved and doesn't look for your
+involved. Notifications are about the place selected in the app. In the background the app uses places as
+they were last saved and doesn't look for your
 location.
 
 ## Your location
@@ -64,7 +64,8 @@ searching.
 - **Your settings**: units, the selected place, notifications and the sources setting.
 - **What it has notified you about**: the kind and area of current warnings and the time of the last
   rain notification, so it doesn't repeat itself.
-- **Widget state** used to refresh the widgets and their previews. It contains no personal data.
+- **Widget settings and state**: the place and opacity picked for each widget, and what the app needs
+  to refresh the widgets and their previews.
 
 All of this stays on your phone and is deleted when you clear the app's storage or uninstall it.
 Removing a place also deletes the forecasts kept for it.
@@ -73,7 +74,7 @@ If you have turned on Android's backup, Android may include this data (saved pla
 and settings) in your device backup and in transfers to a new phone, under your backup provider's
 terms. The app itself never uploads it.
 
-Home screen widgets show the selected place and its weather on your home screen, where anyone who
+Home screen widgets show a place and its weather on your home screen, where anyone who
 can see your screen can read them. Notifications show the place too.
 
 ## Permissions

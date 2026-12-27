@@ -26,6 +26,7 @@ import org.prauga.weather.notifications.WeatherCheck
 import org.prauga.weather.notifications.WeatherNotifier
 import org.prauga.weather.notifications.WorkNotificationScheduler
 import org.prauga.weather.widget.WeatherGlanceWidget
+import org.prauga.weather.widget.WidgetSettingsStore
 import org.prauga.weather.widget.WidgetUpdater
 
 @Module
@@ -56,6 +57,11 @@ internal abstract class AppModule {
         @Singleton
         fun httpClient(): HttpClient =
             WeatherHttp.client(WeatherHttp.userAgent(BuildConfig.VERSION_NAME))
+
+        @Provides
+        @Singleton
+        fun widgetSettings(@ApplicationContext context: Context): WidgetSettingsStore =
+            WidgetSettingsStore(context.getSharedPreferences("widgets", Context.MODE_PRIVATE))
 
         @Provides
         fun widgetUpdater(@ApplicationContext context: Context): WidgetUpdater = WidgetUpdater {
