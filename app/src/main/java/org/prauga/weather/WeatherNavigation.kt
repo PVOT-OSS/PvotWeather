@@ -21,6 +21,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.prauga.pvot.designsystem.motion.PvotPageTransitions
 import kotlinx.serialization.Serializable
 import org.prauga.weather.about.AboutScreen
 import org.prauga.weather.air.AirQualityScreen
@@ -51,13 +52,17 @@ private val PLACES_PANE_WIDTH = 360.dp
 fun WeatherNavigation(settings: SettingsViewModel = hiltViewModel()) {
     val backStack = rememberNavBackStack(ForecastKey)
     val state by settings.state.collectAsStateWithLifecycle()
-    val open: (NavKey) -> Unit = { backStack.add(it) }
+    // A second tap while the page slides in would open it twice.
+    val open: (NavKey) -> Unit = { if (backStack.last() != it) backStack.add(it) }
     // The forecast stays: an empty back stack has nothing to show.
     val back: () -> Unit = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) }
     CompositionLocalProvider(LocalUnits provides state.units) {
         NavDisplay(
             backStack = backStack,
             onBack = back,
+            transitionSpec = { PvotPageTransitions.push() },
+            popTransitionSpec = { PvotPageTransitions.pop() },
+            predictivePopTransitionSpec = { PvotPageTransitions.pop() },
             entryDecorators =
                 listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
