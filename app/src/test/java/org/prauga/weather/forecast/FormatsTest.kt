@@ -3,6 +3,9 @@
 
 package org.prauga.weather.forecast
 
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.prauga.weather.core.model.DistanceUnit
@@ -38,5 +41,16 @@ class FormatsTest {
         assertEquals("2.0", Formats.snowfall(5.08, PrecipitationUnit.INCHES))
         assertEquals("6.2", Formats.visibility(10_000.0, DistanceUnit.MILES))
         assertEquals("10", Formats.visibility(10_000.0, DistanceUnit.KILOMETRES))
+    }
+
+    @Test
+    fun aTimeOnAnotherDayNamesTheDay() {
+        val zone = ZoneId.of("UTC")
+        val time = Instant.parse("2026-12-29T07:00:00Z")
+        assertEquals("07:00", Formats.timeOrDay(time, zone, true, LocalDate.of(2026, 12, 29)))
+        assertEquals(
+            Formats.weekday(LocalDate.of(2026, 12, 29)) + " 07:00",
+            Formats.timeOrDay(time, zone, true, LocalDate.of(2026, 12, 27)),
+        )
     }
 }

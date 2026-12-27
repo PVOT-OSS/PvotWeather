@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.prauga.pvot.designsystem.components.PvotCard
+import java.time.LocalDate
 import java.time.ZoneId
 import org.prauga.weather.R
 import org.prauga.weather.core.model.Alert
@@ -68,7 +69,7 @@ private fun AlertCard(alert: Alert, zone: ZoneId) {
                             alert.ends?.let {
                                 stringResource(
                                     R.string.alert_until,
-                                    Formats.time(it, zone, is24),
+                                    Formats.timeOrDay(it, zone, is24, LocalDate.now(zone)),
                                 )
                             },
                         )

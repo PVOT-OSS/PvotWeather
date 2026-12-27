@@ -38,6 +38,13 @@ object Formats {
         DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", Locale.getDefault())
             .format(time)
 
+    /** The time, with its weekday unless it is on [today]. */
+    fun timeOrDay(time: Instant, zone: ZoneId, is24Hour: Boolean, today: LocalDate): String {
+        val date = time.atZone(zone).toLocalDate()
+        val clock = time(time, zone, is24Hour)
+        return if (date == today) clock else "${weekday(date)} $clock"
+    }
+
     fun weekday(date: LocalDate): String =
         date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())
 

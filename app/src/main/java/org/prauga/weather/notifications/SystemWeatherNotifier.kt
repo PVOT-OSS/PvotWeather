@@ -21,6 +21,7 @@ import androidx.core.content.PermissionChecker
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 import org.prauga.weather.MainActivity
@@ -59,7 +60,9 @@ constructor(@ApplicationContext private val context: Context, private val units:
     override fun alert(place: Place, alert: Alert) {
         val until =
             alert.ends?.let {
-                val time = Formats.time(it, place.zone, DateFormat.is24HourFormat(context))
+                val is24 = DateFormat.is24HourFormat(context)
+                val today = LocalDate.now(place.zone)
+                val time = Formats.timeOrDay(it, place.zone, is24, today)
                 context.getString(R.string.alert_until, time)
             }
         val summary =
