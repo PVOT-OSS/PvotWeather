@@ -141,12 +141,18 @@ class ForecastMerger {
     internal class MetTimeline(val hours: List<ProviderHour>) {
         private val byTime = hours.associateBy { it.time }
 
-        fun at(time: Instant): ProviderHour? {
-            byTime[time]?.let {
-                return it
+        fun at(time: Instant): ProviderHour? = byTime[time] ?: between(time)
+
+        private fun between(time: Instant): ProviderHour? =
+            byTime[time.truncatedTo(ChronoUnit.HOURS)]?.let { before ->
+                byTime[before.time + HOUR]?.let { after -> interpolate(time, before, after) }
             }
-            val before = byTime[time.truncatedTo(ChronoUnit.HOURS)] ?: return null
-            val after = byTime[before.time + HOUR] ?: return null
+
+        private fun interpolate(
+            time: Instant,
+            before: ProviderHour,
+            after: ProviderHour,
+        ): ProviderHour {
             val f = Duration.between(before.time, time).toMillis().toDouble() / HOUR.toMillis()
             fun lerp(a: Double?, b: Double?) =
                 if (a != null && b != null) a + (b - a) * f else a ?: b

@@ -13,93 +13,99 @@ import org.prauga.weather.core.model.ProviderDay
 import org.prauga.weather.core.model.ProviderForecast
 import org.prauga.weather.core.model.ProviderHour
 
+/** Turns a 15-minute amount into an hourly rate. */
+private const val QUARTERS_PER_HOUR = 4
+
 object OpenMeteoParser {
 
     fun parse(body: String): ProviderForecast {
         val response = WeatherJson.decodeFromString(OmResponse.serializer(), body)
         val zone = ZoneId.of(response.timezone)
-        val hourly = response.hourly
-        val hours =
-            hourly?.time?.indices?.map { i ->
-                ProviderHour(
-                    time = Instant.ofEpochSecond(hourly.time[i]),
-                    temperature = hourly.temperature.at(i),
-                    apparentTemperature = hourly.apparentTemperature.at(i),
-                    humidity = hourly.humidity.at(i),
-                    dewPoint = hourly.dewPoint.at(i),
-                    pressure = hourly.pressure.at(i),
-                    cloudCover = hourly.cloudCover.at(i),
-                    windSpeed = hourly.windSpeed.at(i),
-                    windDirection = hourly.windDirection.at(i),
-                    windGust = hourly.windGust.at(i),
-                    uvIndex = hourly.uvIndex.at(i),
-                    visibility = hourly.visibility.at(i),
-                    precipitation = hourly.precipitation.at(i),
-                    precipitationProbability = hourly.precipitationProbability.at(i),
-                    condition = Conditions.fromWmo(hourly.weatherCode.at(i)?.toInt()),
-                    isDay = hourly.isDay.at(i)?.let { it > 0 },
-                    cloudLow = hourly.cloudLow.at(i),
-                    cloudMid = hourly.cloudMid.at(i),
-                    cloudHigh = hourly.cloudHigh.at(i),
-                    snowfall = hourly.snowfall.at(i),
-                    snowDepth = hourly.snowDepth.at(i),
-                )
-            } ?: emptyList()
-        val daily = response.daily
-        val days =
-            daily?.time?.indices?.map { i ->
-                ProviderDay(
-                    date = Instant.ofEpochSecond(daily.time[i]).atZone(zone).toLocalDate(),
-                    temperatureMax = daily.temperatureMax.at(i),
-                    temperatureMin = daily.temperatureMin.at(i),
-                    precipitationSum = daily.precipitationSum.at(i),
-                    precipitationProbability = daily.precipitationProbabilityMax.at(i),
-                    condition = Conditions.fromWmo(daily.weatherCode.at(i)?.toInt()),
-                    uvIndexMax = daily.uvIndexMax.at(i),
-                    snowfallSum = daily.snowfallSum.at(i),
-                    sunshineSeconds = daily.sunshine.at(i),
-                    daylightSeconds = daily.daylight.at(i),
-                    sunrise = daily.sunrise.at(i)?.let { Instant.ofEpochSecond(it.toLong()) },
-                    sunset = daily.sunset.at(i)?.let { Instant.ofEpochSecond(it.toLong()) },
-                )
-            } ?: emptyList()
-        val current =
-            response.current?.let { c ->
-                val hour = hours.lastOrNull { !it.time.isAfter(Instant.ofEpochSecond(c.time)) }
-                ProviderHour(
-                    time = Instant.ofEpochSecond(c.time),
-                    temperature = c.temperature,
-                    apparentTemperature = c.apparentTemperature,
-                    humidity = c.humidity,
-                    dewPoint = hour?.dewPoint,
-                    pressure = c.pressure,
-                    cloudCover = c.cloudCover,
-                    windSpeed = c.windSpeed,
-                    windDirection = c.windDirection,
-                    windGust = c.windGust,
-                    uvIndex = hour?.uvIndex,
-                    visibility = hour?.visibility,
-                    cloudLow = hour?.cloudLow,
-                    cloudMid = hour?.cloudMid,
-                    cloudHigh = hour?.cloudHigh,
-                    snowfall = hour?.snowfall,
-                    snowDepth = hour?.snowDepth,
-                    precipitation = c.precipitation,
-                    precipitationProbability = hour?.precipitationProbability,
-                    condition = Conditions.fromWmo(c.weatherCode),
-                    isDay = c.isDay?.let { it > 0 },
-                )
-            }
-        val minutely =
-            response.minutely?.let { m ->
-                m.time.indices.mapNotNull { i ->
-                    m.precipitation.getOrNull(i)?.let {
-                        PrecipitationStep(Instant.ofEpochSecond(m.time[i]), it * 4)
-                    }
-                }
-            } ?: emptyList()
+        val hours = response.hourly?.let(::hours).orEmpty()
+        val days = response.daily?.let { days(it, zone) }.orEmpty()
+        val current = response.current?.let { current(it, hours) }
+        val minutely = response.minutely?.let(::minutely).orEmpty()
         return ProviderForecast(Provider.OPEN_METEO, current, hours, days, minutely)
     }
+
+    private fun hours(hourly: OmHourly): List<ProviderHour> =
+        hourly.time.indices.map { i ->
+            ProviderHour(
+                time = Instant.ofEpochSecond(hourly.time[i]),
+                temperature = hourly.temperature.at(i),
+                apparentTemperature = hourly.apparentTemperature.at(i),
+                humidity = hourly.humidity.at(i),
+                dewPoint = hourly.dewPoint.at(i),
+                pressure = hourly.pressure.at(i),
+                cloudCover = hourly.cloudCover.at(i),
+                windSpeed = hourly.windSpeed.at(i),
+                windDirection = hourly.windDirection.at(i),
+                windGust = hourly.windGust.at(i),
+                uvIndex = hourly.uvIndex.at(i),
+                visibility = hourly.visibility.at(i),
+                precipitation = hourly.precipitation.at(i),
+                precipitationProbability = hourly.precipitationProbability.at(i),
+                condition = Conditions.fromWmo(hourly.weatherCode.at(i)?.toInt()),
+                isDay = hourly.isDay.at(i)?.let { it > 0 },
+                cloudLow = hourly.cloudLow.at(i),
+                cloudMid = hourly.cloudMid.at(i),
+                cloudHigh = hourly.cloudHigh.at(i),
+                snowfall = hourly.snowfall.at(i),
+                snowDepth = hourly.snowDepth.at(i),
+            )
+        }
+
+    private fun days(daily: OmDaily, zone: ZoneId): List<ProviderDay> =
+        daily.time.indices.map { i ->
+            ProviderDay(
+                date = Instant.ofEpochSecond(daily.time[i]).atZone(zone).toLocalDate(),
+                temperatureMax = daily.temperatureMax.at(i),
+                temperatureMin = daily.temperatureMin.at(i),
+                precipitationSum = daily.precipitationSum.at(i),
+                precipitationProbability = daily.precipitationProbabilityMax.at(i),
+                condition = Conditions.fromWmo(daily.weatherCode.at(i)?.toInt()),
+                uvIndexMax = daily.uvIndexMax.at(i),
+                snowfallSum = daily.snowfallSum.at(i),
+                sunshineSeconds = daily.sunshine.at(i),
+                daylightSeconds = daily.daylight.at(i),
+                sunrise = daily.sunrise.at(i)?.let { Instant.ofEpochSecond(it.toLong()) },
+                sunset = daily.sunset.at(i)?.let { Instant.ofEpochSecond(it.toLong()) },
+            )
+        }
+
+    private fun current(c: OmCurrent, hours: List<ProviderHour>): ProviderHour {
+        val hour = hours.lastOrNull { !it.time.isAfter(Instant.ofEpochSecond(c.time)) }
+        return ProviderHour(
+            time = Instant.ofEpochSecond(c.time),
+            temperature = c.temperature,
+            apparentTemperature = c.apparentTemperature,
+            humidity = c.humidity,
+            dewPoint = hour?.dewPoint,
+            pressure = c.pressure,
+            cloudCover = c.cloudCover,
+            windSpeed = c.windSpeed,
+            windDirection = c.windDirection,
+            windGust = c.windGust,
+            uvIndex = hour?.uvIndex,
+            visibility = hour?.visibility,
+            cloudLow = hour?.cloudLow,
+            cloudMid = hour?.cloudMid,
+            cloudHigh = hour?.cloudHigh,
+            snowfall = hour?.snowfall,
+            snowDepth = hour?.snowDepth,
+            precipitation = c.precipitation,
+            precipitationProbability = hour?.precipitationProbability,
+            condition = Conditions.fromWmo(c.weatherCode),
+            isDay = c.isDay?.let { it > 0 },
+        )
+    }
+
+    private fun minutely(m: OmMinutely): List<PrecipitationStep> =
+        m.time.indices.mapNotNull { i ->
+            m.precipitation.getOrNull(i)?.let {
+                PrecipitationStep(Instant.ofEpochSecond(m.time[i]), it * QUARTERS_PER_HOUR)
+            }
+        }
 
     private fun List<Double?>.at(i: Int): Double? = getOrNull(i)
 }

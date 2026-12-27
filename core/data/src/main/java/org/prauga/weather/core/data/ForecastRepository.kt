@@ -48,7 +48,7 @@ class ForecastRepository(
     private val metNorway: MetNorwayApi,
     private val merger: ForecastMerger = ForecastMerger(),
     private val clock: Clock = Clock.systemUTC(),
-    private val tick: Duration = Duration.ofMinutes(5),
+    private val tick: Duration = TICK,
     private val independentSources: Flow<Boolean> = flowOf(false),
 ) {
     private val retryAt = ConcurrentHashMap<Pair<String, Provider>, Instant>()
@@ -150,6 +150,8 @@ class ForecastRepository(
         return RefreshResult.Updated
     }
 
+    // Whatever goes wrong with one provider, the other one still counts.
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun guarded(
         key: Pair<String, Provider>,
         block: suspend () -> RefreshResult,
@@ -165,9 +167,11 @@ class ForecastRepository(
             throw e
         } catch (e: Exception) {
             val n = failures.merge(key, 1, Int::plus) ?: 1
-            val minutes = minOf(1L shl (n - 1).coerceAtMost(5), 30L)
+            val minutes = minOf(1L shl (n - 1).coerceAtMost(MAX_DOUBLINGS), MAX_BACKOFF_MINUTES)
             retryAt[key] =
-                now + Duration.ofMinutes(minutes) + Duration.ofSeconds(Random.nextLong(30))
+                now +
+                    Duration.ofMinutes(minutes) +
+                    Duration.ofSeconds(Random.nextLong(JITTER_SECONDS))
             RefreshResult.Failed(
                 throttled = (e as? ProviderHttpException)?.isThrottled == true,
                 message = e.message ?: e::class.java.simpleName,
@@ -211,6 +215,10 @@ class ForecastRepository(
         val OPEN_METEO_INTERVAL: Duration = Duration.ofMinutes(30)
         val OPEN_METEO_FORCED_INTERVAL: Duration = Duration.ofMinutes(1)
 
+        private val TICK: Duration = Duration.ofMinutes(5)
+        private const val MAX_DOUBLINGS = 5
+        private const val MAX_BACKOFF_MINUTES = 30L
+        private const val JITTER_SECONDS = 30L
         private val MET_DEFAULT_EXPIRY: Duration = Duration.ofMinutes(30)
     }
 }

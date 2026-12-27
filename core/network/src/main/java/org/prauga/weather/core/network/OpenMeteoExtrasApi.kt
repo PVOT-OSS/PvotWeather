@@ -43,14 +43,14 @@ class OpenMeteoExtrasApi(private val client: HttpClient) {
     suspend fun flood(place: Place): String =
         get("https://flood-api.open-meteo.com/v1/flood", place) {
             parameter("daily", "river_discharge,river_discharge_mean,river_discharge_max")
-            parameter("forecast_days", 7)
+            parameter("forecast_days", FLOOD_DAYS)
         }
 
     suspend fun ensemble(place: Place): String =
         get("https://ensemble-api.open-meteo.com/v1/ensemble", place) {
             parameter("hourly", "temperature_2m")
             parameter("models", ENSEMBLE_MODEL)
-            parameter("forecast_days", 3)
+            parameter("forecast_days", ENSEMBLE_DAYS)
             parameter("timeformat", "unixtime")
         }
 
@@ -74,29 +74,24 @@ class OpenMeteoExtrasApi(private val client: HttpClient) {
     companion object {
         const val ENSEMBLE_MODEL = "icon_seamless"
 
-        fun parseMarine(body: String): Marine? {
-            val c =
-                WeatherJson.decodeFromString(MarineResponse.serializer(), body).current
-                    ?: return null
-            if (c.waveHeight == null && c.seaTemperature == null) return null
-            return Marine(c.waveHeight, c.waveDirection, c.wavePeriod, c.seaTemperature)
-        }
+        fun parseMarine(body: String): Marine? =
+            WeatherJson.decodeFromString(MarineResponse.serializer(), body)
+                .current
+                ?.takeIf { it.waveHeight != null || it.seaTemperature != null }
+                ?.let { Marine(it.waveHeight, it.waveDirection, it.wavePeriod, it.seaTemperature) }
 
-        fun parseFlood(body: String, today: LocalDate): River? {
-            val d =
-                WeatherJson.decodeFromString(FloodResponse.serializer(), body).daily ?: return null
-            val i = d.time.indexOf(today.toString()).takeIf { it >= 0 } ?: return null
-            val discharge = d.discharge.getOrNull(i) ?: return null
-            return River(today, discharge, d.mean.getOrNull(i), d.max.getOrNull(i))
-        }
+        fun parseFlood(body: String, today: LocalDate): River? =
+            WeatherJson.decodeFromString(FloodResponse.serializer(), body).daily?.let { d ->
+                val i = d.time.indexOf(today.toString())
+                d.discharge.getOrNull(i)?.let {
+                    River(today, it, d.mean.getOrNull(i), d.max.getOrNull(i))
+                }
+            }
 
         fun parseEnsemble(body: String): List<EnsembleHour> {
-            val hourly =
-                WeatherJson.parseToJsonElement(body).jsonObject["hourly"]?.jsonObject
-                    ?: return emptyList()
-            val times =
-                hourly["time"]?.jsonArray?.mapNotNull { it.jsonPrimitive.longOrNull }
-                    ?: return emptyList()
+            val hourly = WeatherJson.parseToJsonElement(body).jsonObject["hourly"]?.jsonObject
+            val times = hourly?.get("time")?.jsonArray?.mapNotNull { it.jsonPrimitive.longOrNull }
+            if (times == null) return emptyList()
             val members =
                 hourly.filterKeys { it.startsWith("temperature_2m") }.values.map { it as JsonArray }
             return times.indices.mapNotNull { i ->
@@ -105,8 +100,8 @@ class OpenMeteoExtrasApi(private val client: HttpClient) {
                 if (values.size < MIN_MEMBERS) return@mapNotNull null
                 EnsembleHour(
                     Instant.ofEpochSecond(times[i]),
-                    percentile(values, 0.1),
-                    percentile(values, 0.9),
+                    percentile(values, LOW),
+                    percentile(values, HIGH),
                     values.size,
                 )
             }
@@ -120,6 +115,10 @@ class OpenMeteoExtrasApi(private val client: HttpClient) {
         }
 
         private const val MIN_MEMBERS = 5
+        private const val FLOOD_DAYS = 7
+        private const val ENSEMBLE_DAYS = 3
+        private const val LOW = 0.1
+        private const val HIGH = 0.9
     }
 }
 

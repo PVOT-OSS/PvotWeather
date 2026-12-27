@@ -15,6 +15,9 @@ import org.prauga.weather.core.model.ProviderDay
 import org.prauga.weather.core.model.ProviderForecast
 import org.prauga.weather.core.model.ProviderHour
 
+private const val SIX_HOURS = 6L
+private const val TWELVE_HOURS = 12L
+
 object MetNorwayParser {
 
     fun parse(body: String, zone: ZoneId): ProviderForecast {
@@ -116,8 +119,8 @@ object MetNorwayParser {
         val start = Instant.parse(time)
         return when {
             data.next1 != null -> start + Duration.ofHours(1)
-            data.next6 != null -> start + Duration.ofHours(6)
-            data.next12 != null -> start + Duration.ofHours(12)
+            data.next6 != null -> start + Duration.ofHours(SIX_HOURS)
+            data.next12 != null -> start + Duration.ofHours(TWELVE_HOURS)
             else -> start
         }
     }

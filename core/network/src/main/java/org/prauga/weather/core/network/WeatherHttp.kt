@@ -9,6 +9,7 @@ import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.android.Android
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.UserAgent
+import io.ktor.http.HttpStatusCode
 import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -46,5 +47,5 @@ sealed interface Fetch {
 
 class ProviderHttpException(val status: Int, message: String) : Exception(message) {
     val isThrottled: Boolean
-        get() = status == 429
+        get() = status == HttpStatusCode.TooManyRequests.value
 }

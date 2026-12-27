@@ -41,9 +41,8 @@ class AirQualityApi(private val client: HttpClient, private val baseUrl: String 
                 "alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen"
 
         fun parse(body: String): AirQuality? {
-            val current =
-                WeatherJson.decodeFromString(AirResponse.serializer(), body).current ?: return null
-            val aqi = current.usAqi ?: return null
+            val current = WeatherJson.decodeFromString(AirResponse.serializer(), body).current
+            val aqi = current?.usAqi ?: return null
             return AirQuality(
                 Instant.ofEpochSecond(current.time),
                 aqi.toInt(),

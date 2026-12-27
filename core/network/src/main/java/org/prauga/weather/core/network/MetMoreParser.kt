@@ -23,9 +23,8 @@ data class Ocean(
 object MetMoreParser {
 
     fun moon(body: String): Moon? {
-        val p =
-            WeatherJson.decodeFromString(MoonResponse.serializer(), body).properties ?: return null
-        val phase = p.moonphase ?: return null
+        val p = WeatherJson.decodeFromString(MoonResponse.serializer(), body).properties
+        val phase = p?.moonphase ?: return null
         return Moon(p.moonrise?.time?.let(::instant), p.moonset?.time?.let(::instant), phase)
     }
 
@@ -38,9 +37,9 @@ object MetMoreParser {
                 }
                 .filter { (time, _) -> Duration.between(time, now).abs() <= Duration.ofMinutes(90) }
                 .minByOrNull { (time, _) -> Duration.between(time, now).abs() }
-                ?.second ?: return null
-        val v = step.variables
-        val index = v["AQI"]?.value ?: return null
+                ?.second
+        val v = step?.variables
+        val index = v?.get("AQI")?.value ?: return null
         return MetAirQuality(
             Instant.parse(step.from),
             index,

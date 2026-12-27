@@ -7,6 +7,8 @@ import org.prauga.weather.core.model.Condition
 
 object Conditions {
 
+    // The numbers are the WMO 4677 codes Open-Meteo documents.
+    @Suppress("MagicNumber", "CyclomaticComplexMethod")
     fun fromWmo(code: Int?): Condition? =
         when (code) {
             null -> null
@@ -43,25 +45,11 @@ object Conditions {
 
     fun fromMetSymbol(symbol: String?): Condition? {
         val base = symbol?.substringBefore('_') ?: return null
-        val heavy = base.startsWith("heavy")
-        val light = base.startsWith("light")
-        val showers = "showers" in base
         return when {
             "thunder" in base -> Condition.THUNDERSTORM
             "sleet" in base -> Condition.SLEET
-            "snow" in base ->
-                when {
-                    heavy -> Condition.HEAVY_SNOW
-                    showers -> Condition.SNOW_SHOWERS
-                    else -> Condition.SNOW
-                }
-            "rain" in base ->
-                when {
-                    heavy -> Condition.HEAVY_RAIN
-                    showers -> Condition.RAIN_SHOWERS
-                    light -> Condition.DRIZZLE
-                    else -> Condition.RAIN
-                }
+            "snow" in base -> snow(base)
+            "rain" in base -> rain(base)
             base == "fog" -> Condition.FOG
             base == "cloudy" -> Condition.CLOUDY
             base == "partlycloudy" -> Condition.PARTLY_CLOUDY
@@ -69,6 +57,21 @@ object Conditions {
             else -> null
         }
     }
+
+    private fun snow(base: String): Condition =
+        when {
+            base.startsWith("heavy") -> Condition.HEAVY_SNOW
+            "showers" in base -> Condition.SNOW_SHOWERS
+            else -> Condition.SNOW
+        }
+
+    private fun rain(base: String): Condition =
+        when {
+            base.startsWith("heavy") -> Condition.HEAVY_RAIN
+            "showers" in base -> Condition.RAIN_SHOWERS
+            base.startsWith("light") -> Condition.DRIZZLE
+            else -> Condition.RAIN
+        }
 
     fun isDayFromMetSymbol(symbol: String?): Boolean? =
         when (symbol?.substringAfter('_', "")) {

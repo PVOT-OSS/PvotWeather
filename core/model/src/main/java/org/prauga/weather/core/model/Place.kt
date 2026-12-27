@@ -22,6 +22,9 @@ data class Place(
         get() = "${format(latitude)},${format(longitude)}"
 
     companion object {
+        /** About 11 m, and the most MET Norway accepts. */
+        private const val DECIMALS = 4
+
         fun of(
             name: String,
             area: String?,
@@ -46,11 +49,11 @@ data class Place(
             )
 
         fun truncate(value: Double): Double =
-            BigDecimal(value.toString()).setScale(4, RoundingMode.DOWN).toDouble()
+            BigDecimal(value.toString()).setScale(DECIMALS, RoundingMode.DOWN).toDouble()
 
         fun format(value: Double): String =
             BigDecimal(value.toString())
-                .setScale(4, RoundingMode.DOWN)
+                .setScale(DECIMALS, RoundingMode.DOWN)
                 .stripTrailingZeros()
                 .toPlainString()
     }
