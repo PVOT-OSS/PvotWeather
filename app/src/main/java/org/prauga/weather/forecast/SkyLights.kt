@@ -32,7 +32,7 @@ internal fun DrawScope.sun(t: Float, alpha: Float, light: Color, path: Path) {
         path.lineTo(cx + cos(angle + half) * length, cy + sin(angle + half) * length)
         path.close()
         val shimmer = 0.6f + 0.4f * sin(t * 0.9f + i * 1.7f)
-        drawPath(
+        softPath(
             path,
             Brush.radialGradient(
                 listOf(light.copy(alpha = alpha * 0.16f * shimmer), light.copy(alpha = 0f)),

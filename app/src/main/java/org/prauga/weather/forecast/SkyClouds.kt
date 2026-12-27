@@ -15,7 +15,7 @@ import kotlin.math.sin
 
 internal fun DrawScope.puff(color: Color, x: Float, y: Float, radius: Float, alpha: Float) {
     if (alpha <= 0f) return
-    drawCircle(
+    softCircle(
         Brush.radialGradient(
             listOf(color.copy(alpha = alpha), color.copy(alpha = 0f)),
             center = Offset(x, y),
@@ -114,7 +114,7 @@ internal fun DrawScope.wisp(
     if (alpha <= 0f) return
     val centre = Offset(x, y)
     withTransform({ scale(stretch, 1f, pivot = centre) }) {
-        drawCircle(
+        softCircle(
             Brush.radialGradient(
                 0f to color.copy(alpha = alpha),
                 core to color.copy(alpha = alpha),
