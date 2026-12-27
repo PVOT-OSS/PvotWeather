@@ -3,7 +3,7 @@
 
 [versions]
 pvotCloud = "0.1.0"
-agp = "9.5.0"
+agp = "9.5.2"
 coreKtx = "1.19.1"
 junit = "4.13.2"
 junitVersion = "1.3.0"
@@ -19,6 +19,11 @@ ktor = "3.0.3"
 kotlinxSerialization = "1.7.3"
 navigation3 = "1.2.0"
 pvot = "1.0.0"
+ktfmt = "0.64"
+spotless = "8.11.0"
+detekt = "2.0.0-alpha.6"
+composeRules = "0.6.8"
+konsist = "0.18.1"
 glance = "1.2.0"
 work = "2.12.0"
 
@@ -60,14 +65,24 @@ pvot-core-ui = { group = "com.prauga.pvot", name = "core-ui", version.ref = "pvo
 pvot-design-system = { group = "com.prauga.pvot", name = "design-system", version.ref = "pvot" }
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
 compose-gradlePlugin = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlin" }
+kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
+spotless-gradlePlugin = { group = "com.diffplug.spotless", name = "spotless-plugin-gradle", version.ref = "spotless" }
+detekt-gradlePlugin = { group = "dev.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
+compose-rules-detekt = { group = "io.nlopez.compose.rules", name = "detekt", version.ref = "composeRules" }
+konsist = { group = "com.lemonappdev", name = "konsist", version.ref = "konsist" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 android-library = { id = "com.android.library", version.ref = "agp" }
-weather-android-application = { id = "weather.android.application" }
-weather-android-compose = { id = "weather.android.compose" }
-weather-android-library = { id = "weather.android.library" }
+pvot-android-application = { id = "pvot.android.application" }
+pvot-android-compose = { id = "pvot.android.compose" }
+pvot-android-library = { id = "pvot.android.library" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 room = { id = "androidx.room", version.ref = "room" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }
+pvot-jvm-library = { id = "pvot.jvm.library" }
+pvot-quality-spotless = { id = "pvot.quality.spotless" }

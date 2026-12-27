@@ -3,26 +3,45 @@
 
 plugins { `kotlin-dsl` }
 
-group = "org.prauga.weather.buildlogic"
+group = "org.prauga.buildlogic"
 
 dependencies {
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.compose.gradlePlugin)
+    compileOnly(libs.kotlin.gradlePlugin)
+    compileOnly(libs.spotless.gradlePlugin)
+    compileOnly(libs.detekt.gradlePlugin)
 }
 
 gradlePlugin {
     plugins {
         register("androidApplication") {
-            id = "weather.android.application"
+            id = "pvot.android.application"
             implementationClass = "AndroidApplicationConventionPlugin"
         }
         register("androidLibrary") {
-            id = "weather.android.library"
+            id = "pvot.android.library"
             implementationClass = "AndroidLibraryConventionPlugin"
         }
         register("androidCompose") {
-            id = "weather.android.compose"
+            id = "pvot.android.compose"
             implementationClass = "AndroidComposeConventionPlugin"
+        }
+        register("hilt") {
+            id = "pvot.hilt"
+            implementationClass = "HiltConventionPlugin"
+        }
+        register("jvmLibrary") {
+            id = "pvot.jvm.library"
+            implementationClass = "JvmLibraryConventionPlugin"
+        }
+        register("qualitySpotless") {
+            id = "pvot.quality.spotless"
+            implementationClass = "SpotlessConventionPlugin"
+        }
+        register("qualityDetekt") {
+            id = "pvot.quality.detekt"
+            implementationClass = "DetektConventionPlugin"
         }
     }
 }
