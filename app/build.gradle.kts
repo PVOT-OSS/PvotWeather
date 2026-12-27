@@ -19,6 +19,8 @@ tasks
     .matching { it.name.startsWith("dependencyGuard") || it.name.startsWith("dependencyTreeDiff") }
     .configureEach { enabled = !pvotLibFromSource }
 
+base { archivesName = "PvotWeather-v${rootProject.extra["versionName"]}" }
+
 android {
     namespace = "org.prauga.weather"
 
