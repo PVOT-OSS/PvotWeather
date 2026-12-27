@@ -39,7 +39,7 @@ internal fun ForecastSkeleton(header: @Composable () -> Unit) {
             Modifier.clearAndSetSemantics { contentDescription = loading },
             verticalArrangement = Arrangement.spacedBy(PvotSpacing.M),
         ) {
-            Spacer(Modifier.height(SKY_GAP))
+            Spacer(Modifier.height(skyGap()))
             PvotSkeleton(Modifier.padding(start = CardInset).size(width = 132.dp, height = 96.dp))
             PvotSkeleton(Modifier.padding(start = CardInset).size(width = 180.dp, height = 20.dp))
             PvotSkeleton(Modifier.fillMaxWidth().height(144.dp), PvotShapes.Card)

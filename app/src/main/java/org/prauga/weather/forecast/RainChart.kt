@@ -37,6 +37,9 @@ private const val LEAST_FULL_SCALE = 1.0
 /** The share of an hour's width its bar takes. */
 private const val BAR_WIDTH = 0.6f
 
+/** The widest a bar gets, so little rain stays a low bar in a wide window. */
+private val WIDEST_BAR = 10.dp
+
 /** Rain hour by hour over the next day; [amounts] in millimetres, one for each hour from now. */
 @Suppress("UnstableCollections") // Strong skipping compares these lists by instance.
 @Composable
@@ -91,7 +94,7 @@ private fun RainBars(amounts: List<Double>, modifier: Modifier = Modifier) {
     val baseline = ink.copy(alpha = HAIRLINE_ALPHA)
     Canvas(modifier) {
         val slot = size.width / amounts.size
-        val width = slot * BAR_WIDTH
+        val width = minOf(slot * BAR_WIDTH, WIDEST_BAR.toPx())
         val full = maxOf(amounts.max(), LEAST_FULL_SCALE)
         amounts.forEachIndexed { index, amount ->
             if (amount >= AMOUNT_SHOWN) {

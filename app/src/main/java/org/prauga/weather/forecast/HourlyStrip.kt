@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -32,6 +33,9 @@ private const val HOURS_SHOWN = 25
 
 /** Chance of rain, in percent, from which an hour shows it. */
 private const val CHANCE_SHOWN = 20
+
+/** Width of an hour at the default font size. */
+private val HOUR_WIDTH = 56.dp
 
 /** Rain, in millimetres, from which an hour shows it. */
 internal const val AMOUNT_SHOWN = 0.1
@@ -73,8 +77,9 @@ private fun HourColumn(
     val probability = hour.precipitationProbability?.value?.toInt() ?: 0
     val differs =
         hour.condition?.conflicts == true || (hour.temperature?.spread ?: 0.0) >= TEMPERATURE_SPREAD
+    val width = HOUR_WIDTH * LocalDensity.current.fontScale.coerceAtLeast(1f)
     Column(
-        Modifier.width(56.dp).padding(vertical = 6.dp),
+        Modifier.width(width).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(PvotSpacing.XS),
     ) {

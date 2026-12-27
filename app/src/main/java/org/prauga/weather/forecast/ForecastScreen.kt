@@ -27,7 +27,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -45,8 +47,18 @@ import org.prauga.weather.R
 import org.prauga.weather.core.model.Forecast
 import org.prauga.weather.core.model.Provider
 
+private val SKY_GAP = 150.dp
+private val SHORT_SKY_GAP = 16.dp
+
+/** The height under which a window has no room to spare for open sky. */
+private val SHORT_WINDOW = 480.dp
+
 /** Open sky above the temperature. */
-internal val SKY_GAP = 150.dp
+@Composable
+internal fun skyGap(): Dp {
+    val height = LocalWindowInfo.current.containerDpSize.height
+    return if (height < SHORT_WINDOW) SHORT_SKY_GAP else SKY_GAP
+}
 
 /** The selected place's forecast; [onOpenPlaces] is null when Places is already beside it. */
 @Suppress("UnstableCollections") // Strong skipping compares these lists by instance.
@@ -205,7 +217,7 @@ private fun ForecastContent(
                     Modifier.padding(horizontal = CardInset),
                     verticalArrangement = Arrangement.spacedBy(PvotSpacing.M),
                 ) {
-                    Spacer(Modifier.height(SKY_GAP))
+                    Spacer(Modifier.height(skyGap()))
                     NowBlock(forecast, state.extras)
                 }
                 PvotCard(Modifier.fillMaxWidth(), colors = skyCardColors()) {

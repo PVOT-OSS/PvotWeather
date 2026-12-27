@@ -27,6 +27,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +48,9 @@ private const val CHANCE_SHOWN = 10
 private const val PAST_ALPHA = 0.6f
 private const val DARK_RING_ALPHA = 0.4f
 private const val MIDDLE = 0.5f
+
+/** The font scale past which a day drops its temperature bar and its columns stop growing. */
+private const val BAR_FONT_SCALE = 1.3f
 
 @Composable
 internal fun DaysCard(forecast: Forecast) {
@@ -96,18 +100,23 @@ private fun DayRow(
     val probability = day.precipitationProbability?.value?.toInt() ?: 0
     val low = day.temperatureMin?.value
     val high = day.temperatureMax?.value
+    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val showBar = fontScale <= BAR_FONT_SCALE
     Row(
         Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             label,
-            modifier = Modifier.width(96.dp),
+            modifier = if (showBar) Modifier.width(96.dp) else Modifier.weight(1f),
             style = MaterialTheme.typography.bodyLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Column(Modifier.width(44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier.width(44.dp * fontScale),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             ConditionIcon(day.condition?.value, true, Modifier.size(24.dp))
             if (probability >= CHANCE_SHOWN) {
                 Text(
@@ -118,14 +127,16 @@ private fun DayRow(
             }
         }
         DayTemperature(low, R.string.low, MaterialTheme.colorScheme.onSurfaceVariant)
-        TemperatureBar(
-            low,
-            high,
-            now = if (index == 0) forecast.current?.temperature?.value else null,
-            coolest = coolest,
-            warmest = warmest,
-            modifier = Modifier.weight(1f).padding(horizontal = PvotSpacing.M).height(6.dp),
-        )
+        if (showBar) {
+            TemperatureBar(
+                low,
+                high,
+                now = if (index == 0) forecast.current?.temperature?.value else null,
+                coolest = coolest,
+                warmest = warmest,
+                modifier = Modifier.weight(1f).padding(horizontal = PvotSpacing.M).height(6.dp),
+            )
+        }
         DayTemperature(high, R.string.high, LocalContentColor.current)
     }
 }
@@ -133,10 +144,11 @@ private fun DayRow(
 @Composable
 private fun DayTemperature(celsius: Double?, @StringRes description: Int, color: Color) {
     val text = celsius?.let { stringResource(R.string.degrees, degrees(it)) } ?: ""
+    val width = 40.dp * LocalDensity.current.fontScale.coerceIn(1f, BAR_FONT_SCALE)
     val spoken = if (celsius != null) stringResource(description, text) else ""
     Text(
         text,
-        modifier = Modifier.width(40.dp).semantics { contentDescription = spoken },
+        modifier = Modifier.width(width).semantics { contentDescription = spoken },
         style = MaterialTheme.typography.bodyLarge,
         color = color,
         textAlign = TextAlign.End,
