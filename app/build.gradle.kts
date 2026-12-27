@@ -35,6 +35,12 @@ android {
     }
 }
 
+composeCompiler {
+    stabilityConfigurationFiles.add(
+        rootProject.layout.projectDirectory.file("compose-stability.conf")
+    )
+}
+
 dependencies {
     implementation(libs.pvot.cloud.sdk.agent)
     implementation(project(":core:data"))
