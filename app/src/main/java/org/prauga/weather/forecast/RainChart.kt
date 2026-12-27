@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.prauga.pvot.designsystem.components.PvotCard
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import org.prauga.weather.R
 import org.prauga.weather.core.model.Forecast
 
@@ -50,7 +51,10 @@ internal fun RainChart(forecast: Forecast, amounts: List<Double>) {
         Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
         colors = skyCardColors(),
     ) {
-        Column(Modifier.padding(CardInset), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            Modifier.padding(CardInset),
+            verticalArrangement = Arrangement.spacedBy(PvotSpacing.S),
+        ) {
             Row(Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(R.string.rain_chart_title),
@@ -82,7 +86,9 @@ internal fun RainChart(forecast: Forecast, amounts: List<Double>) {
 @Suppress("UnstableCollections") // Strong skipping compares these lists by instance.
 @Composable
 private fun RainBars(amounts: List<Double>, modifier: Modifier = Modifier) {
-    val baseline = LocalContentColor.current.copy(alpha = HAIRLINE_ALPHA)
+    val ink = LocalContentColor.current
+    val rain = rainOn(ink)
+    val baseline = ink.copy(alpha = HAIRLINE_ALPHA)
     Canvas(modifier) {
         val slot = size.width / amounts.size
         val width = slot * BAR_WIDTH
@@ -91,7 +97,7 @@ private fun RainBars(amounts: List<Double>, modifier: Modifier = Modifier) {
             if (amount >= AMOUNT_SHOWN) {
                 val height = (size.height * (amount / full)).toFloat().coerceAtLeast(width / 2)
                 drawRoundRect(
-                    RainColor,
+                    rain,
                     topLeft = Offset(index * slot, size.height - height),
                     size = Size(width, height),
                     cornerRadius = CornerRadius(width / 2),

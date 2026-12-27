@@ -22,9 +22,16 @@ internal val CardInset = 16.dp
 internal const val HAIRLINE_ALPHA = 0.15f
 
 /** Opacity of secondary text drawn straight on the sky, against the sky's own text colour. */
-internal const val ON_SKY_MUTED = 0.75f
+internal const val ON_SKY_MUTED = 0.85f
 
-internal val RainColor = WeatherColorsDefaults.Colors.rain
+/** The colour of rain on a sky whose text is in [ink]. */
+internal fun rainOn(ink: Color): Color =
+    if (ink == Color.White) WeatherColorsDefaults.Colors.rainOnDark
+    else WeatherColorsDefaults.Colors.rainOnLight
+
+/** The fill of cards on a sky whose text is in [ink]. */
+internal fun skyCard(ink: Color): Color =
+    if (ink == Color.White) SkyCardUnderLightInk else SkyCardUnderDarkInk
 
 /** Card fill over a sky drawn in white ink: the sky, a shade darker. */
 private val SkyCardUnderLightInk = Color.Black.copy(alpha = 0.2f)
@@ -55,8 +62,7 @@ internal fun OnSky(ink: Color?, content: @Composable () -> Unit) {
     ) {
         CompositionLocalProvider(
             LocalContentColor provides ink,
-            LocalSkyCard provides
-                if (ink == Color.White) SkyCardUnderLightInk else SkyCardUnderDarkInk,
+            LocalSkyCard provides skyCard(ink),
             content = content,
         )
     }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import org.prauga.weather.R
 import org.prauga.weather.core.model.Forecast
 import org.prauga.weather.core.model.HourPoint
@@ -42,10 +44,10 @@ internal fun HourlyStrip(forecast: Forecast) {
     val showChance = hours.any { (it.precipitationProbability?.value ?: 0.0) >= CHANCE_SHOWN }
     val showAmount = hours.any { (it.precipitation?.value ?: 0.0) >= AMOUNT_SHOWN }
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        contentPadding = PaddingValues(horizontal = PvotSpacing.XS, vertical = PvotSpacing.S),
+        horizontalArrangement = Arrangement.spacedBy(PvotSpacing.XS),
     ) {
-        itemsIndexed(hours) { index, hour ->
+        itemsIndexed(hours, key = { _, hour -> hour.time.epochSecond }) { index, hour ->
             val shown = if (index == 0) forecast.current ?: hour else hour
             HourColumn(
                 label =
@@ -74,7 +76,7 @@ private fun HourColumn(
     Column(
         Modifier.width(56.dp).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(PvotSpacing.XS),
     ) {
         Text(
             label,
@@ -87,7 +89,7 @@ private fun HourColumn(
                 if (probability >= CHANCE_SHOWN) stringResource(R.string.percent, probability)
                 else "",
                 style = MaterialTheme.typography.labelSmall,
-                color = RainColor,
+                color = rainOn(LocalContentColor.current),
             )
         }
         if (showAmount) {
@@ -95,7 +97,7 @@ private fun HourColumn(
                 hour.precipitation?.value?.takeIf { it >= AMOUNT_SHOWN }?.let { rainText(it) }
                     ?: "",
                 style = MaterialTheme.typography.labelSmall,
-                color = RainColor,
+                color = rainOn(LocalContentColor.current),
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically) {

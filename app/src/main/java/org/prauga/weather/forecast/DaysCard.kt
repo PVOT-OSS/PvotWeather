@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prauga.pvot.designsystem.components.PvotCard
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import org.prauga.weather.R
 import org.prauga.weather.core.model.DayPoint
 import org.prauga.weather.core.model.Forecast
@@ -59,7 +60,7 @@ internal fun DaysCard(forecast: Forecast) {
     val warmest = temperatures.max()
     val divider = LocalContentColor.current.copy(alpha = HAIRLINE_ALPHA)
     PvotCard(Modifier.fillMaxWidth(), colors = skyCardColors()) {
-        Column(Modifier.padding(horizontal = CardInset, vertical = 4.dp)) {
+        Column(Modifier.padding(horizontal = CardInset, vertical = PvotSpacing.XS)) {
             forecast.yesterday?.let {
                 Box(Modifier.alpha(PAST_ALPHA)) { DayRow(-1, it, forecast, coolest, warmest) }
                 HorizontalDivider(thickness = 0.5.dp, color = divider)
@@ -112,7 +113,7 @@ private fun DayRow(
                 Text(
                     stringResource(R.string.percent, probability),
                     style = MaterialTheme.typography.labelSmall,
-                    color = RainColor,
+                    color = rainOn(LocalContentColor.current),
                 )
             }
         }
@@ -123,7 +124,7 @@ private fun DayRow(
             now = if (index == 0) forecast.current?.temperature?.value else null,
             coolest = coolest,
             warmest = warmest,
-            modifier = Modifier.weight(1f).padding(horizontal = 12.dp).height(6.dp),
+            modifier = Modifier.weight(1f).padding(horizontal = PvotSpacing.M).height(6.dp),
         )
         DayTemperature(high, R.string.high, LocalContentColor.current)
     }

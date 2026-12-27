@@ -8,7 +8,9 @@ import androidx.compose.ui.graphics.Color
 
 @Immutable
 data class WeatherColors(
-    val rain: Color,
+    /** Rain amounts and chances, on a sky drawn in white ink and on one drawn in dark ink. */
+    val rainOnDark: Color,
+    val rainOnLight: Color,
     val openMeteo: Color,
     val metNorway: Color,
     val alertYellow: Color,
@@ -24,7 +26,8 @@ data class WeatherColors(
 object WeatherColorsDefaults {
     val Colors =
         WeatherColors(
-            rain = Color(0xFF4FA3E0),
+            rainOnDark = Color(0xFFA9D6FF),
+            rainOnLight = Color(0xFF0B2A4D),
             openMeteo = Color(0xFF26C6DA),
             metNorway = Color(0xFFB388FF),
             alertYellow = Color(0xFFF2C94C),
