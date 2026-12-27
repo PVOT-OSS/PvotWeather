@@ -19,7 +19,7 @@ enum class Backdrop(val colors: List<Color>, val sky: Sky) {
     CLEAR(listOf(Color(0xFF3A8DDE), Color(0xFFC6E6FF)), Sky.SUN),
     PARTLY_CLOUDY(listOf(Color(0xFF7FB8EA), Color(0xFFC9CFD6)), Sky.CLOUDS),
     CLOUDY(listOf(Color(0xFFD7D7D7), Color(0xFF808080)), Sky.OVERCAST),
-    LIGHT_RAIN(listOf(Color(0xFF8E9DAC), Color(0xFF5B6A7A)), Sky.RAIN),
+    LIGHT_RAIN(listOf(Color(0xFF94A3B2), Color(0xFF748393)), Sky.RAIN),
     HEAVY_RAIN(listOf(Color(0xFF4A5868), Color(0xFF222B36)), Sky.DOWNPOUR),
     THUNDERSTORM(listOf(Color(0xFF2A3240), Color(0xFF07090E)), Sky.STORM),
     SNOW(listOf(Color(0xFFFFFFFF), Color(0xFFD8EFFF)), Sky.SNOW),

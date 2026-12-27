@@ -22,7 +22,7 @@ internal val CardInset = 16.dp
 internal const val HAIRLINE_ALPHA = 0.15f
 
 /** Opacity of secondary text drawn straight on the sky, against the sky's own text colour. */
-internal const val ON_SKY_MUTED = 0.85f
+internal const val ON_SKY_MUTED = 0.87f
 
 /** The colour of rain on a sky whose text is in [ink]. */
 internal fun rainOn(ink: Color): Color =

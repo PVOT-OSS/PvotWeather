@@ -14,27 +14,34 @@ import org.junit.Test
 class SkyContrastTest {
     @Test
     fun textInCardsReadsOnEverySky() = everySky { sky, ink ->
-        val card = skyCard(ink).compositeOver(sky)
-        listOf(
-                "text" to ink,
-                "secondary text" to ink.copy(alpha = ON_SKY_MUTED).compositeOver(card),
-                "rain" to rainOn(ink),
-            )
-            .map { (name, color) -> name to contrast(color, card) }
+        listOf(sky.middle, sky.bottom).flatMap { behind ->
+            val card = skyCard(ink).compositeOver(behind)
+            listOf(
+                    "text" to ink,
+                    "secondary text" to ink.copy(alpha = ON_SKY_MUTED).compositeOver(card),
+                    "rain" to rainOn(ink),
+                )
+                .map { (name, color) -> "$name in a card" to contrast(color, card) }
+        }
     }
 
     @Test
     fun textStraightOnTheSkyReads() = everySky { sky, ink ->
-        // The place, the temperature and the summary, all large.
-        listOf("large text" to contrast(ink, sky) * NORMAL_TEXT / LARGE_TEXT)
+        listOf("text" to contrast(ink, sky.middle))
     }
 
-    private fun everySky(measure: (sky: Color, ink: Color) -> List<Pair<String, Float>>) {
+    private class PaintedSky(val middle: Color, val bottom: Color)
+
+    private fun everySky(measure: (sky: PaintedSky, ink: Color) -> List<Pair<String, Float>>) {
         for (backdrop in Backdrop.entries) for (dark in listOf(false, true)) {
             val theme = if (dark) Color.Black else Color.White
             val alpha = if (dark) DARK_SKY_ALPHA else 1f
-            val middle = lerp(backdrop.colors[0], backdrop.colors[1], 0.5f)
-            val sky = middle.copy(alpha = alpha).compositeOver(theme)
+            fun painted(color: Color) = color.copy(alpha = alpha).compositeOver(theme)
+            val sky =
+                PaintedSky(
+                    middle = painted(lerp(backdrop.colors[0], backdrop.colors[1], 0.5f)),
+                    bottom = painted(backdrop.colors.last()),
+                )
             measure(sky, backdrop.onSky(theme, dark)).forEach { (name, contrast) ->
                 assertTrue("$name on $backdrop, dark=$dark: $contrast", contrast >= NORMAL_TEXT)
             }
@@ -48,6 +55,5 @@ class SkyContrastTest {
 
     private companion object {
         const val NORMAL_TEXT = 4.5f
-        const val LARGE_TEXT = 3f
     }
 }

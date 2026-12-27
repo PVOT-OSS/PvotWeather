@@ -8,13 +8,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -24,7 +22,7 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
-import androidx.compose.ui.unit.dp
+import com.prauga.pvot.designsystem.components.PvotCard
 import com.prauga.pvot.designsystem.theme.PvotSpacing
 import java.time.ZoneId
 import org.prauga.weather.R
@@ -34,31 +32,33 @@ import org.prauga.weather.core.model.Provider
 internal fun Footer(state: ForecastUiState) {
     val is24 = DateFormat.is24HourFormat(LocalContext.current)
     val zone = ZoneId.systemDefault()
-    val muted = LocalContentColor.current.copy(alpha = ON_SKY_MUTED)
-    Column(
-        Modifier.fillMaxWidth().padding(top = PvotSpacing.S),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        when {
-            Provider.MET_NORWAY in state.failed && Provider.OPEN_METEO !in state.failed ->
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    PvotCard(Modifier.fillMaxWidth(), colors = skyCardColors()) {
+        Column(
+            Modifier.padding(CardInset),
+            verticalArrangement = Arrangement.spacedBy(PvotSpacing.S),
+        ) {
+            when {
+                Provider.MET_NORWAY in state.failed && Provider.OPEN_METEO !in state.failed ->
+                    Text(
+                        stringResource(R.string.met_failed),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                Provider.OPEN_METEO in state.failed && Provider.MET_NORWAY !in state.failed ->
+                    Text(
+                        stringResource(R.string.open_meteo_failed),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+            }
+            state.fetchedAt.values.maxOrNull()?.let {
                 Text(
-                    stringResource(R.string.met_failed),
+                    stringResource(R.string.updated_at, Formats.time(it, zone, is24)),
                     style = MaterialTheme.typography.bodySmall,
+                    color = muted,
                 )
-            Provider.OPEN_METEO in state.failed && Provider.MET_NORWAY !in state.failed ->
-                Text(
-                    stringResource(R.string.open_meteo_failed),
-                    style = MaterialTheme.typography.bodySmall,
-                )
+            }
+            Attribution(muted)
         }
-        state.fetchedAt.values.maxOrNull()?.let {
-            Text(
-                stringResource(R.string.updated_at, Formats.time(it, zone, is24)),
-                style = MaterialTheme.typography.bodySmall,
-                color = muted,
-            )
-        }
-        Attribution(muted)
     }
 }
 

@@ -26,7 +26,7 @@ data class WeatherColors(
 object WeatherColorsDefaults {
     val Colors =
         WeatherColors(
-            rainOnDark = Color(0xFFA9D6FF),
+            rainOnDark = Color(0xFFB8DDFF),
             rainOnLight = Color(0xFF0B2A4D),
             openMeteo = Color(0xFF26C6DA),
             metNorway = Color(0xFFB388FF),
