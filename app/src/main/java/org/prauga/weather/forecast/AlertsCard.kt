@@ -19,10 +19,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prauga.pvot.designsystem.components.PvotCard
 import java.time.LocalDate
@@ -31,6 +35,10 @@ import org.prauga.weather.R
 import org.prauga.weather.core.model.Alert
 import org.prauga.weather.core.model.AlertLevel
 import org.prauga.weather.theme.WeatherColorsDefaults
+
+/** Some services list every county; a tap shows the rest when the warning has no page. */
+private const val AREA_LINES = 2
+private const val DESCRIPTION_LINES = 8
 
 @Suppress("UnstableCollections") // Strong skipping compares these lists by instance.
 @Composable
@@ -48,9 +56,10 @@ internal fun AlertsCard(alerts: List<Alert>, zone: ZoneId) {
 private fun AlertCard(alert: Alert, zone: ZoneId) {
     val uriHandler = LocalUriHandler.current
     val is24 = DateFormat.is24HourFormat(LocalContext.current)
+    var whole by rememberSaveable(alert.id) { mutableStateOf(false) }
     PvotCard(
         Modifier.fillMaxWidth(),
-        onClick = alert.url?.let { url -> { uriHandler.openUri(url) } },
+        onClick = { alert.url?.let(uriHandler::openUri) ?: run { whole = !whole } },
         colors = skyCardColors(),
     ) {
         Row(Modifier.height(IntrinsicSize.Min)) {
@@ -65,21 +74,28 @@ private fun AlertCard(alert: Alert, zone: ZoneId) {
                 )
                 Text(
                     listOfNotNull(
-                            alert.area.ifEmpty { null },
                             alert.ends?.let {
                                 stringResource(
                                     R.string.alert_until,
                                     Formats.timeOrDay(it, zone, is24, LocalDate.now(zone)),
                                 )
                             },
+                            alert.area.ifEmpty { null },
                         )
                         .joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = if (whole) Int.MAX_VALUE else AREA_LINES,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                Text(alert.description, style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    stringResource(R.string.alert_source),
+                    alert.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = if (whole) Int.MAX_VALUE else DESCRIPTION_LINES,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    stringResource(R.string.alert_source, alert.issuer),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

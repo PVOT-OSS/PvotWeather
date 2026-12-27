@@ -38,7 +38,7 @@
     <string name="alert_level_orange">Orange warning</string>
     <string name="alert_level_red">Red warning</string>
     <string name="alert_until">Until %1$s</string>
-    <string name="alert_source">Warning from MET Norway</string>
+    <string name="alert_source">Warning from %1$s</string>
     <string name="air_quality">Air quality</string>
     <string name="precipitation">Precipitation</string>
     <string name="value_unit">%1$s %2$s</string>
@@ -201,6 +201,10 @@
     <string name="about_met_summary">Forecasts from the Norwegian Meteorological Institute, CC BY 4.0</string>
     <string name="about_geonames">GeoNames</string>
     <string name="about_geonames_summary">Place names behind the search, CC BY 4.0</string>
+    <string name="about_nws">National Weather Service</string>
+    <string name="about_nws_summary">Warnings in the United States</string>
+    <string name="about_wmo">WMO Severe Weather Information Centre</string>
+    <string name="about_wmo_summary">Warnings elsewhere, each from the national service it names</string>
     <string name="about_cc_by">Creative Commons Attribution 4.0</string>
     <string name="about_cc_by_summary">The licence of the weather data</string>
     <string name="about_disclaimer">This app combines and changes the forecasts it gets from Open-Meteo and MET Norway. Neither of them makes or endorses it.</string>
@@ -231,7 +235,7 @@
     <string name="units">Units</string>
     <string name="notifications">Notifications</string>
     <string name="notify_alerts">Weather warnings</string>
-    <string name="notify_alerts_summary">New warnings from MET Norway, for places in Norway</string>
+    <string name="notify_alerts_summary">New warnings from the national weather service for your place</string>
     <string name="notify_rain">Rain starting soon</string>
     <string name="notify_rain_summary">When rain is likely to start within the hour</string>
     <string name="notify_daily">Daily forecast</string>

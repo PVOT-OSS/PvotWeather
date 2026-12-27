@@ -29,6 +29,7 @@ import org.prauga.weather.core.network.Marine
 import org.prauga.weather.core.network.MetExtrasParser
 import org.prauga.weather.core.network.MetMoreParser
 import org.prauga.weather.core.network.MetNorwayApi
+import org.prauga.weather.core.network.NwsAlertsApi
 import org.prauga.weather.core.network.Ocean
 import org.prauga.weather.core.network.OpenMeteoExtrasApi
 import org.prauga.weather.core.network.ProviderHttpException
@@ -40,6 +41,7 @@ class ExtrasRepository(
     private val archive: ArchiveApi,
     private val air: AirQualityApi,
     private val openMeteoExtras: OpenMeteoExtrasApi,
+    private val worldAlerts: WorldAlerts,
     private val language: () -> String,
     private val clock: Clock = Clock.systemUTC(),
 ) {
@@ -59,10 +61,13 @@ class ExtrasRepository(
                     .parsed(NOWCAST) { MetExtrasParser.nowcast(it) }
                     ?.takeIf { n -> n.steps.any { it.time.isAfter(now) } },
             alerts =
-                rows
-                    .parsed(ALERTS) { MetExtrasParser.alerts(it) }
-                    ?.filter { it.ends?.isAfter(now) != false }
-                    .orEmpty(),
+                listOfNotNull(
+                        rows.parsed(ALERTS) { MetExtrasParser.alerts(it) },
+                        rows.parsed(WorldAlerts.NWS) { NwsAlertsApi.parse(it) },
+                        rows.parsed(WorldAlerts.WMO) { WorldAlerts.parseWmo(it) },
+                    )
+                    .flatten()
+                    .filter { it.ends?.isAfter(now) != false },
             usualHigh = rows.parsed(ARCHIVE) { usualHigh(decodeHighs(it), today) },
             airQuality =
                 rows
@@ -88,11 +93,14 @@ class ExtrasRepository(
     }
 
     suspend fun refresh(place: Place) =
-        refresh(place, metProducts(place) + openMeteoProducts(place))
+        refresh(place, metProducts(place) + openMeteoProducts(place) + worldAlerts(place))
 
-    /** Only the warnings: the one product MET's terms let an app poll for while it isn't in use. */
+    /** Only the warnings: MET's terms let an app poll for nothing else while it isn't in use. */
     suspend fun refreshAlerts(place: Place) =
-        refresh(place, metProducts(place).filterKeys { it == ALERTS })
+        refresh(place, metProducts(place).filterKeys { it == ALERTS } + worldAlerts(place))
+
+    private fun worldAlerts(place: Place): Map<String, suspend () -> Unit> =
+        mapOf(WORLD_ALERTS to { worldAlerts.refresh(place) })
 
     private suspend fun refresh(place: Place, products: Map<String, suspend () -> Unit>) =
         coroutineScope {
@@ -255,6 +263,7 @@ class ExtrasRepository(
     companion object {
         const val NOWCAST = "MET_NOWCAST"
         const val ALERTS = "MET_ALERTS"
+        const val WORLD_ALERTS = "WORLD_ALERTS"
         const val ARCHIVE = "OPEN_METEO_ARCHIVE"
         const val AIR = "OPEN_METEO_AIR"
         const val MET_AIR = "MET_AIR"

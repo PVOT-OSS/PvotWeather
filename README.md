@@ -23,7 +23,8 @@ Forecasts from Open-Meteo and MET Norway, combined. No ads, no tracking.
 - Compare sources: both forecasts side by side for the next 48 hours
 - Rain starting or stopping in the next two hours
 - How sure the forecast is: MET Norway's likely range and a 40-run ensemble
-- Weather warnings from MET Norway in Norway
+- Weather warnings from the national services: MET Norway, the National Weather Service in the
+  United States, and elsewhere those gathered by the WMO
 - Notifications, off until you turn them on: new warnings, rain starting within the hour and a daily
   forecast
 - Rain for the next 24 hours, hour by hour, in a chart
@@ -31,7 +32,7 @@ Forecasts from Open-Meteo and MET Norway, combined. No ads, no tracking.
 - Air quality from two sources, pollen in Europe, the moon, the sea and river flow
 - Search for any city, or use your location without Google services
 - Your units for temperature, wind, rain and snow, and visibility
-- Home screen widgets
+- Home screen widgets, each with its own place and background opacity
 - Built on [Pvot](https://github.com/PVOT-OSS/PvotLib), the design system behind PVOT-OSS's apps
 
 ## Download
@@ -47,8 +48,8 @@ Requires Android 8.1 or newer.
 
 ## Privacy
 
-No accounts, no ads, no analytics. To get forecasts the app sends the coordinates of the places you
-look at to Open-Meteo and MET Norway, and nothing else about you. See the
+No accounts, no ads, no analytics. To get forecasts and warnings the app sends the coordinates of
+the places you look at to public weather services, and nothing else about you. See the
 [Privacy Policy](PrivacyPolicy.md) and the [Terms of Service](TermsOfService.md).
 
 ## Building

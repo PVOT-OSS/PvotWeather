@@ -41,6 +41,8 @@ private val sources =
             R.string.about_era5_summary,
             "https://cds.climate.copernicus.eu/",
         ),
+        Link(R.string.about_nws, R.string.about_nws_summary, "https://www.weather.gov/"),
+        Link(R.string.about_wmo, R.string.about_wmo_summary, "https://severeweather.wmo.int/"),
         Link(
             R.string.about_cc_by,
             R.string.about_cc_by_summary,

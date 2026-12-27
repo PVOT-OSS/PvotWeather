@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.pvot.android.library)
     alias(libs.plugins.pvot.hilt)
     alias(libs.plugins.room)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android { namespace = "org.prauga.weather.core.data" }
@@ -17,6 +18,7 @@ dependencies {
     api(libs.room.runtime)
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.serialization.json)
     ksp(libs.room.compiler)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.ktor.client.mock)

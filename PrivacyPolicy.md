@@ -5,15 +5,16 @@ SPDX-License-Identifier: Apache-2.0
 
 # Privacy Policy — Weather
 
-_Effective 27 December 2026_
+_Effective 28 December 2026_
 
 Weather (package `org.prauga.weather`) is a weather app published by Saalim Quadri for PVOT-OSS.
 This policy explains what the app does with your data. The [Terms of Service](TermsOfService.md) cover
 using the app.
 
 **In short: the app has no accounts, no ads, no analytics and no tracking, and it never sends your
-data to us. To get forecasts it sends the coordinates of the places you look at to two weather
-services, Open-Meteo and MET Norway.**
+data to us. To get forecasts and warnings it sends the coordinates of the places you look at to
+public weather services: Open-Meteo, MET Norway, and for warnings outside Norway the WMO or the
+United States' National Weather Service.**
 
 ## What the app sends, and to whom
 
@@ -26,16 +27,20 @@ advertising ID.
 |---|---|---|
 | [Open-Meteo](https://open-meteo.com/) | Forecasts, place search, air quality and pollen, past temperatures, sea, river flow and ensemble forecasts | The coordinates of the place (rounded to 4 decimals, about 10 m) and its elevation; for place search, the text you type and your device's language |
 | [MET Norway](https://api.met.no/) | Forecasts, rain radar, warnings, the moon, air quality and sea forecasts | The coordinates of the place (rounded to 4 decimals) and its elevation; the date and time zone offset for the moon; your language for warnings |
+| [National Weather Service](https://www.weather.gov/) | Warnings in the United States | The coordinates of places in or near the United States (rounded to 4 decimals) |
+| [WMO Severe Weather Information Centre](https://severeweather.wmo.int/) | Warnings elsewhere | The coordinates of the place (rounded to 4 decimals) |
 
-Open-Meteo's and MET Norway's own privacy terms apply to what they receive:
-[Open-Meteo terms](https://open-meteo.com/en/terms) and
-[MET Norway terms of service](https://api.met.no/doc/TermsOfService).
+Each service's own privacy terms apply to what they receive:
+[Open-Meteo terms](https://open-meteo.com/en/terms),
+[MET Norway terms of service](https://api.met.no/doc/TermsOfService),
+[National Weather Service privacy policy](https://www.weather.gov/privacy) and
+[WMO privacy policy](https://wmo.int/privacy-policy).
 
 The app asks for a place's weather while you use it. It asks in the background when:
 
 - you have home screen widgets: about once an hour for the places they show, Open-Meteo only;
 - you turn on **Rain starting soon** or **Weather warnings**: about every half hour, Open-Meteo for
-  the rain and MET Norway for warnings, and MET Norway only if the place is in Norway;
+  the rain, and for warnings the service that covers the place;
 - you turn on **Daily forecast**: once a day, Open-Meteo only.
 
 Notifications are off until you turn them on. The app builds them on your phone; no push service is
@@ -79,7 +84,7 @@ can see your screen can read them. Notifications show the place too.
 
 ## Permissions
 
-- `INTERNET`: to get forecasts from Open-Meteo and MET Norway, as described above.
+- `INTERNET`: to get forecasts and warnings from the services described above.
 - `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`: to find where you are when you tap
   **Use my location**. The app asks only then; you can refuse.
 - `POST_NOTIFICATIONS`: to show the notifications you turn on. The app asks only then; you can

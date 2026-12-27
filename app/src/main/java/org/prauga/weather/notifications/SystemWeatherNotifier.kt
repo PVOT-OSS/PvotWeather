@@ -66,9 +66,12 @@ constructor(@ApplicationContext private val context: Context, private val units:
                 context.getString(R.string.alert_until, time)
             }
         val summary =
-            listOfNotNull(name(place), alert.area.ifEmpty { null }, until).joinToString(" · ")
+            listOfNotNull(name(place), until, alert.issuer.ifEmpty { null }).joinToString(" · ")
         val title = context.getString(Levels.alert(alert.level)) + " · " + alert.event
-        val text = listOf(summary, alert.description).filter { it.isNotEmpty() }.joinToString("\n")
+        val text =
+            listOf(summary, alert.area, alert.description)
+                .filter { it.isNotEmpty() }
+                .joinToString("\n")
         post(alert.key, ALERT_ID, Channel.ALERTS, R.drawable.ic_w_storm, alert.ends) {
             setContentTitle(title)
             setContentText(summary)

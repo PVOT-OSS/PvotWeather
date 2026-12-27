@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Terms of Service — Weather
 
-_Effective 4 November 2026_
+_Effective 28 December 2026_
 
 These terms apply to Weather (package `org.prauga.weather`), a free app published by Saalim Quadri
 for PVOT-OSS. By installing or using the app you agree to them. How the app handles your data is
@@ -28,10 +28,14 @@ licences:
 - [Open-Meteo](https://open-meteo.com/) (Creative Commons Attribution 4.0), including data from
   national weather services, ERA5 and CAMS (Copernicus), GloFAS (Copernicus) and GeoNames.
 - [MET Norway](https://api.met.no/) (Creative Commons Attribution 4.0).
+- Warnings in the United States from the [National Weather Service](https://www.weather.gov/), which
+  are in the public domain.
+- Warnings elsewhere from the national weather services named on each of them, gathered by the
+  [WMO Severe Weather Information Centre](https://severeweather.wmo.int/).
 
-The app combines and changes this data, for example by averaging the two sources. Neither Open-Meteo
-nor MET Norway makes, endorses or is responsible for the app, and the app is not affiliated with them.
-Their own terms ([Open-Meteo](https://open-meteo.com/en/terms),
+The app combines and changes this data, for example by averaging two sources and shortening
+long warnings. None of these services makes, endorses or is responsible for the app, and the app is
+not affiliated with them. Their own terms ([Open-Meteo](https://open-meteo.com/en/terms),
 [MET Norway](https://api.met.no/doc/TermsOfService)) apply to their services.
 
 ## Forecasts are not guarantees

@@ -471,7 +471,8 @@
 |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.4.21 (*)
 |    +--- com.google.dagger:hilt-android:2.60.1 (*)
 |    +--- androidx.core:core-ktx:1.19.1 (*)
-|    \--- org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0 (*)
+|    +--- org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0 (*)
+|    \--- org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3 (*)
 +--- com.prauga.pvot:design-system:1.2.0
 |    +--- androidx.compose:compose-bom:2026.02.01 (*)
 |    +--- androidx.compose.ui:ui-tooling-preview -> 1.11.0 (*)

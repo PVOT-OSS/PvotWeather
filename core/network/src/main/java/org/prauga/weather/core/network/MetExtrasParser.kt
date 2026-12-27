@@ -8,7 +8,6 @@ import java.time.OffsetDateTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.prauga.weather.core.model.Alert
-import org.prauga.weather.core.model.AlertLevel
 import org.prauga.weather.core.model.Nowcast
 import org.prauga.weather.core.model.PrecipitationStep
 import org.prauga.weather.core.model.Provider
@@ -31,13 +30,7 @@ object MetExtrasParser {
         WeatherJson.decodeFromString(AlertsResponse.serializer(), body).features.mapNotNull {
             feature ->
             val p = feature.properties
-            val level =
-                when (p.awarenessLevel?.split(";")?.getOrNull(1)?.trim()) {
-                    "yellow" -> AlertLevel.YELLOW
-                    "orange" -> AlertLevel.ORANGE
-                    "red" -> AlertLevel.RED
-                    else -> return@mapNotNull null
-                }
+            val level = alertLevel(p.awarenessLevel, severity = null) ?: return@mapNotNull null
             Alert(
                 id = p.id,
                 event = p.eventAwarenessName ?: p.event.orEmpty(),
@@ -49,7 +42,8 @@ object MetExtrasParser {
                     p.eventEndingTime?.let {
                         runCatching { OffsetDateTime.parse(it).toInstant() }.getOrNull()
                     },
-                url = p.web,
+                url = p.web?.takeIf(::isWebPage),
+                issuer = "MET Norway",
             )
         }
 }

@@ -20,14 +20,17 @@ import org.prauga.weather.core.data.ForecastRepository
 import org.prauga.weather.core.data.PlaceRepository
 import org.prauga.weather.core.data.SelectedPlace
 import org.prauga.weather.core.data.WeatherPreferences
+import org.prauga.weather.core.data.WorldAlerts
 import org.prauga.weather.core.model.Place
 import org.prauga.weather.core.model.Provider
 import org.prauga.weather.core.network.AirQualityApi
 import org.prauga.weather.core.network.ArchiveApi
 import org.prauga.weather.core.network.MetNorwayApi
+import org.prauga.weather.core.network.NwsAlertsApi
 import org.prauga.weather.core.network.OpenMeteoApi
 import org.prauga.weather.core.network.OpenMeteoExtrasApi
 import org.prauga.weather.core.network.WeatherHttp
+import org.prauga.weather.core.network.WmoAlertsApi
 import org.prauga.weather.fakes.FakeForecastCacheDao
 import org.prauga.weather.fakes.FakeLocateCurrentPlace
 import org.prauga.weather.fakes.FakePlaceDao
@@ -68,6 +71,7 @@ class ForecastViewModelTest {
                     ArchiveApi(client),
                     AirQualityApi(client),
                     OpenMeteoExtrasApi(client),
+                    WorldAlerts(cache, NwsAlertsApi(client), WmoAlertsApi(client), { "en" }),
                     { "en" },
                 ),
                 SelectedPlace(places, preferences),

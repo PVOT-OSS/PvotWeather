@@ -17,8 +17,10 @@ import org.prauga.weather.core.data.cache.WeatherDatabase
 import org.prauga.weather.core.network.AirQualityApi
 import org.prauga.weather.core.network.ArchiveApi
 import org.prauga.weather.core.network.MetNorwayApi
+import org.prauga.weather.core.network.NwsAlertsApi
 import org.prauga.weather.core.network.OpenMeteoApi
 import org.prauga.weather.core.network.OpenMeteoExtrasApi
+import org.prauga.weather.core.network.WmoAlertsApi
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -61,13 +63,18 @@ internal object DataModule {
         archive: ArchiveApi,
         air: AirQualityApi,
         openMeteoExtras: OpenMeteoExtrasApi,
-    ): ExtrasRepository =
-        ExtrasRepository(
+        nws: NwsAlertsApi,
+        wmo: WmoAlertsApi,
+    ): ExtrasRepository {
+        val language = { Locale.getDefault().language }
+        return ExtrasRepository(
             cache,
             metNorway,
             archive,
             air,
             openMeteoExtras,
-            { Locale.getDefault().language },
+            WorldAlerts(cache, nws, wmo, language),
+            language,
         )
+    }
 }

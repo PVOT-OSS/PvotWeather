@@ -20,5 +20,9 @@ internal object NetworkModule {
 
     @Provides fun airQuality(client: HttpClient): AirQualityApi = AirQualityApi(client)
 
+    @Provides fun nwsAlerts(client: HttpClient): NwsAlertsApi = NwsAlertsApi(client)
+
+    @Provides fun wmoAlerts(client: HttpClient): WmoAlertsApi = WmoAlertsApi(client)
+
     @Provides fun geocoding(client: HttpClient): GeocodingApi = GeocodingApi(client)
 }

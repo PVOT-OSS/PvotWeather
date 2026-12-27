@@ -31,9 +31,11 @@ import org.prauga.weather.core.network.AirQualityApi
 import org.prauga.weather.core.network.ArchiveApi
 import org.prauga.weather.core.network.Marine
 import org.prauga.weather.core.network.MetNorwayApi
+import org.prauga.weather.core.network.NwsAlertsApi
 import org.prauga.weather.core.network.Ocean
 import org.prauga.weather.core.network.OpenMeteoExtrasApi
 import org.prauga.weather.core.network.WeatherHttp
+import org.prauga.weather.core.network.WmoAlertsApi
 
 class ExtrasRepositoryTest {
     @Test
@@ -132,6 +134,7 @@ class ExtrasRepositoryTest {
                 ArchiveApi(client),
                 AirQualityApi(client),
                 OpenMeteoExtrasApi(client),
+                WorldAlerts(dao, NwsAlertsApi(client), WmoAlertsApi(client), { "en" }, clock),
                 { "en" },
                 clock,
             )

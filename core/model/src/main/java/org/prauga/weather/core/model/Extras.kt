@@ -25,6 +25,8 @@ data class Alert(
     val instruction: String?,
     val ends: Instant?,
     val url: String?,
+    /** The service that issued it, as it names itself. */
+    val issuer: String,
 )
 
 data class DailyHigh(val date: LocalDate, val temperatureMax: Double)
