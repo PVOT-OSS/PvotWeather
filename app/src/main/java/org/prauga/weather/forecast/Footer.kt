@@ -25,6 +25,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import java.time.ZoneId
 import org.prauga.weather.R
 import org.prauga.weather.core.model.Provider
@@ -35,7 +36,7 @@ internal fun Footer(state: ForecastUiState) {
     val zone = ZoneId.systemDefault()
     val muted = LocalContentColor.current.copy(alpha = ON_SKY_MUTED)
     Column(
-        Modifier.fillMaxWidth().padding(top = 8.dp),
+        Modifier.fillMaxWidth().padding(top = PvotSpacing.S),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         when {

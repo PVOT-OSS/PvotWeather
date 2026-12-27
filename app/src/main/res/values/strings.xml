@@ -264,6 +264,7 @@
     <string name="no_results">No places found.</string>
     <string name="search_credit">Place search by Open-Meteo, with data from GeoNames (CC BY 4.0).</string>
 
+    <string name="loading_forecast">Loading the forecast</string>
     <string name="no_forecast_title">No forecast yet</string>
     <string name="no_forecast_message">Open-Meteo and MET Norway can\'t be reached. Check the connection and try again.</string>
 </resources>

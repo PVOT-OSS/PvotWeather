@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prauga.pvot.designsystem.components.PvotCard
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import java.time.LocalDate
 import java.time.ZoneId
 import org.prauga.weather.R
@@ -43,7 +44,7 @@ private const val DESCRIPTION_LINES = 8
 @Suppress("UnstableCollections") // Strong skipping compares these lists by instance.
 @Composable
 internal fun AlertsCard(alerts: List<Alert>, zone: ZoneId) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(PvotSpacing.S)) {
         alerts
             .sortedByDescending { it.level }
             .forEach { alert ->
@@ -65,8 +66,8 @@ private fun AlertCard(alert: Alert, zone: ZoneId) {
         Row(Modifier.height(IntrinsicSize.Min)) {
             Box(Modifier.width(6.dp).fillMaxHeight().background(alertColor(alert.level)))
             Column(
-                Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                Modifier.padding(PvotSpacing.L),
+                verticalArrangement = Arrangement.spacedBy(PvotSpacing.XS),
             ) {
                 Text(
                     stringResource(Levels.alert(alert.level)) + " · " + alert.event,

@@ -31,6 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.prauga.pvot.designsystem.components.PvotCard
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 
 /** A tile of the grid, laid out with the modifier it is given. */
 internal typealias TileContent = @Composable (Modifier) -> Unit
@@ -53,7 +54,7 @@ internal fun Tile(
     PvotCard(modifier, onClick = onClick, colors = skyCardColors()) {
         Column(
             Modifier.padding(CardInset).fillMaxHeight(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(PvotSpacing.S),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

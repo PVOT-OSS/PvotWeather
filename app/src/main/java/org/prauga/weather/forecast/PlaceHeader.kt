@@ -6,6 +6,7 @@ package org.prauga.weather.forecast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.prauga.pvot.designsystem.components.PvotMenu
 import com.prauga.pvot.designsystem.components.PvotMenuDefaults
 import com.prauga.pvot.designsystem.components.PvotMenuItem
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import org.prauga.weather.R
 import org.prauga.weather.core.model.Place
 import org.prauga.weather.placeTitle
@@ -65,7 +67,7 @@ private fun PlaceName(place: Place?, onOpenPlaces: (() -> Unit)?, modifier: Modi
                     Modifier
                 }
             )
-            .padding(vertical = 8.dp),
+            .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -78,7 +80,7 @@ private fun PlaceName(place: Place?, onOpenPlaces: (() -> Unit)?, modifier: Modi
         )
         Text(
             place?.let { placeTitle(it) } ?: stringResource(R.string.app_name),
-            modifier = Modifier.padding(start = 8.dp).weight(1f, fill = false),
+            modifier = Modifier.padding(start = PvotSpacing.S).weight(1f, fill = false),
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -88,7 +90,7 @@ private fun PlaceName(place: Place?, onOpenPlaces: (() -> Unit)?, modifier: Modi
             Icon(
                 painterResource(R.drawable.ic_chevron_down),
                 contentDescription = null,
-                modifier = Modifier.padding(start = 4.dp).size(18.dp),
+                modifier = Modifier.padding(start = PvotSpacing.XS).size(18.dp),
             )
         }
     }

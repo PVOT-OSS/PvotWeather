@@ -11,10 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.prauga.pvot.designsystem.components.PvotSubScreen
 import com.prauga.pvot.designsystem.components.list.PvotListGroup
 import com.prauga.pvot.designsystem.components.list.PvotListRow
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import org.prauga.weather.BuildConfig
 import org.prauga.weather.R
 import org.prauga.weather.core.network.WeatherHttp
@@ -65,7 +65,7 @@ fun AboutScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
     PvotSubScreen(stringResource(R.string.about), onBack, modifier) {
         item {
-            Column(Modifier.padding(horizontal = 4.dp)) {
+            Column(Modifier.padding(horizontal = PvotSpacing.XS)) {
                 Text(
                     stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineSmall,
@@ -82,7 +82,7 @@ fun AboutScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         item {
             Text(
                 stringResource(R.string.about_disclaimer),
-                modifier = Modifier.padding(horizontal = 4.dp),
+                modifier = Modifier.padding(horizontal = PvotSpacing.XS),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -24,6 +24,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -33,16 +34,19 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prauga.pvot.coreui.PvotEmptyContent
 import com.prauga.pvot.coreui.PvotErrorContent
-import com.prauga.pvot.coreui.PvotLoadingContent
 import com.prauga.pvot.designsystem.components.PvotCard
 import com.prauga.pvot.designsystem.components.PvotPullToRefreshBox
 import com.prauga.pvot.designsystem.components.PvotScreen
 import com.prauga.pvot.designsystem.components.button.PvotButton
 import com.prauga.pvot.designsystem.components.button.PvotButtonStyle
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import java.time.Instant
 import org.prauga.weather.R
 import org.prauga.weather.core.model.Forecast
 import org.prauga.weather.core.model.Provider
+
+/** Open sky above the temperature. */
+internal val SKY_GAP = 150.dp
 
 /** The selected place's forecast; [onOpenPlaces] is null when Places is already beside it. */
 @Suppress("UnstableCollections") // Strong skipping compares these lists by instance.
@@ -83,7 +87,7 @@ private fun ForecastScaffold(
     val background = MaterialTheme.colorScheme.background
     val dark = isSystemInDarkTheme()
     val forecast = state.forecast
-    val backdrop = forecast?.let(::backdropOf)
+    val backdrop = remember(forecast) { forecast?.let(::backdropOf) }
     Surface(
         modifier.fillMaxSize(),
         color = background,
@@ -133,6 +137,10 @@ private fun NoForecast(
     onRefresh: () -> Unit,
     onOpenPlaces: (() -> Unit)?,
 ) {
+    if (!state.noPlaces && (state.loading || state.refreshing)) {
+        ForecastSkeleton(header)
+        return
+    }
     Status(header) {
         when {
             state.noPlaces ->
@@ -141,7 +149,6 @@ private fun NoForecast(
                     actionLabel = onOpenPlaces?.let { stringResource(R.string.add_place) },
                     onAction = onOpenPlaces,
                 )
-            state.loading || state.refreshing -> PvotLoadingContent()
             else ->
                 PvotErrorContent(
                     title = stringResource(R.string.no_forecast_title),
@@ -157,9 +164,9 @@ private fun Status(header: @Composable () -> Unit, content: @Composable () -> Un
     Column(
         Modifier.fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = PvotSpacing.L)
     ) {
-        Box(Modifier.padding(top = 12.dp)) { header() }
+        Box(Modifier.padding(top = PvotSpacing.S)) { header() }
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { content() }
     }
 }
@@ -173,27 +180,32 @@ private fun ForecastContent(
     onOpenAirQuality: () -> Unit,
 ) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
+    val rain = remember(forecast) { rainAhead(forecast) }
+    val tiles =
+        remember(forecast, state.extras, onOpenAirQuality) {
+            tilesOf(forecast, state.extras, onOpenAirQuality)
+        }
     PvotScreen(
         horizontalAlignment = Alignment.Start,
         modifier = Modifier.fillMaxSize(),
         contentPadding =
             PaddingValues(
-                start = 20.dp,
-                end = 20.dp,
-                top = insets.calculateTopPadding() + 12.dp,
+                start = PvotSpacing.L,
+                end = PvotSpacing.L,
+                top = insets.calculateTopPadding() + PvotSpacing.S,
                 bottom = insets.calculateBottomPadding() + 24.dp,
             ),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(PvotSpacing.M),
     ) {
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        item(key = "now") {
+            Column(verticalArrangement = Arrangement.spacedBy(PvotSpacing.M)) {
                 header()
                 // Text straight on the sky starts on the line the text inside the cards does.
                 Column(
                     Modifier.padding(horizontal = CardInset),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(PvotSpacing.M),
                 ) {
-                    Spacer(Modifier.height(150.dp))
+                    Spacer(Modifier.height(SKY_GAP))
                     NowBlock(forecast, state.extras)
                 }
                 PvotCard(Modifier.fillMaxWidth(), colors = skyCardColors()) {
@@ -201,13 +213,14 @@ private fun ForecastContent(
                 }
             }
         }
-        if (state.failed.containsAll(Provider.entries)) item { RefreshFailed(onRefresh) }
+        if (state.failed.containsAll(Provider.entries))
+            item(key = "failed") { RefreshFailed(onRefresh) }
         if (state.extras.alerts.isNotEmpty())
-            item { AlertsCard(state.extras.alerts, forecast.place.zone) }
-        rainAhead(forecast)?.let { item { RainChart(forecast, it) } }
-        item { DaysCard(forecast) }
-        item { Tiles(forecast, state.extras, onOpenAirQuality) }
-        item { Footer(state) }
+            item(key = "alerts") { AlertsCard(state.extras.alerts, forecast.place.zone) }
+        rain?.let { item(key = "rain") { RainChart(forecast, it) } }
+        item(key = "days") { DaysCard(forecast) }
+        tileRows(tiles)
+        item(key = "footer") { Footer(state) }
     }
 }
 
@@ -215,8 +228,8 @@ private fun ForecastContent(
 private fun RefreshFailed(onRetry: () -> Unit) {
     PvotCard(Modifier.fillMaxWidth(), colors = skyCardColors()) {
         Row(
-            Modifier.padding(horizontal = CardInset, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.padding(horizontal = CardInset, vertical = PvotSpacing.M),
+            horizontalArrangement = Arrangement.spacedBy(PvotSpacing.M),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(

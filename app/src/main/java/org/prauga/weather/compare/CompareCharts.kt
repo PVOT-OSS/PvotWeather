@@ -16,8 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.prauga.pvot.designsystem.components.PvotCard
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import java.time.Duration
 import java.time.Instant
 import kotlin.math.abs
@@ -144,8 +144,11 @@ private fun ChartCard(
     val om = hours.map { h -> value(h)?.openMeteo?.let(convert) }
     val met = hours.map { h -> value(h)?.metNorway?.let(convert) }
     if (om.all { it == null } && met.all { it == null }) return
-    PvotCard(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    PvotCard(Modifier.fillMaxWidth().padding(bottom = PvotSpacing.L)) {
+        Column(
+            Modifier.padding(PvotSpacing.L),
+            verticalArrangement = Arrangement.spacedBy(PvotSpacing.S),
+        ) {
             Text(title, style = MaterialTheme.typography.titleSmall)
             ComparisonChart(
                 listOf(Series(OpenMeteoColor, om), Series(MetColor, met)),

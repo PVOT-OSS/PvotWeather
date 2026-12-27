@@ -12,19 +12,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prauga.pvot.coreui.PvotEmptyContent
-import com.prauga.pvot.coreui.PvotLoadingContent
 import com.prauga.pvot.coreui.UiState
 import com.prauga.pvot.designsystem.components.PvotSubScreen
 import com.prauga.pvot.designsystem.components.list.PvotListGroup
 import com.prauga.pvot.designsystem.components.list.PvotListGroupScope
 import com.prauga.pvot.designsystem.components.list.PvotListRow
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import java.util.Locale
 import kotlin.math.roundToInt
 import org.prauga.weather.CentredContent
+import org.prauga.weather.LoadingContent
 import org.prauga.weather.R
 import org.prauga.weather.core.model.AirQuality
 import org.prauga.weather.core.model.MetAirQuality
@@ -41,7 +41,7 @@ fun AirQualityScreen(onBack: () -> Unit, viewModel: AirQualityViewModel = hiltVi
 private fun AirQualityContent(state: UiState<AirQualityReport>, onBack: () -> Unit) {
     PvotSubScreen(stringResource(R.string.air_quality_title), onBack) {
         when (state) {
-            UiState.Loading -> item { CentredContent { PvotLoadingContent() } }
+            UiState.Loading -> item { LoadingContent() }
             is UiState.Error -> item { CentredContent { PvotEmptyContent(state.message) } }
             is UiState.Success -> report(state.data)
         }
@@ -136,7 +136,7 @@ private fun PvotListGroupScope.concentration(name: Int, value: Double?) {
 private fun Note(text: String) {
     Text(
         text,
-        modifier = Modifier.padding(horizontal = 4.dp),
+        modifier = Modifier.padding(horizontal = PvotSpacing.XS),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

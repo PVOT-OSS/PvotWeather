@@ -31,7 +31,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prauga.pvot.coreui.PvotEmptyContent
 import com.prauga.pvot.coreui.PvotErrorContent
-import com.prauga.pvot.coreui.PvotLoadingContent
 import com.prauga.pvot.designsystem.components.PvotSearchField
 import com.prauga.pvot.designsystem.components.PvotSubScreen
 import com.prauga.pvot.designsystem.components.button.PvotIconButton
@@ -41,6 +40,7 @@ import com.prauga.pvot.designsystem.components.list.PvotListRow
 import com.prauga.pvot.designsystem.theme.PvotSpacing
 import kotlinx.coroutines.flow.Flow
 import org.prauga.weather.CentredContent
+import org.prauga.weather.LoadingContent
 import org.prauga.weather.R
 import org.prauga.weather.core.model.Place
 import org.prauga.weather.placeDetail
@@ -123,7 +123,7 @@ private fun LazyListScope.places(state: PlacesUiState, onEvent: (PlacesEvent) ->
             item { MyLocation(state.location) { onEvent(PlacesEvent.MyLocationRequested) } }
             if (state.saved.isNotEmpty()) item { SavedPlaces(state, onEvent) }
         }
-        SearchState.Searching -> item { CentredContent { PvotLoadingContent() } }
+        SearchState.Searching -> item { LoadingContent() }
         SearchState.Failed ->
             item {
                 CentredContent {

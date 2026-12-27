@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 
 data class Series(val color: Color, val values: List<Double?>)
 
@@ -50,7 +51,7 @@ fun ComparisonChart(
                 modifier = Modifier.weight(1f),
             )
         }
-        Canvas(Modifier.fillMaxWidth().height(120.dp).padding(vertical = 4.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(120.dp).padding(vertical = PvotSpacing.XS)) {
             drawGrid(grid)
             bands.forEach { drawBand(it, min..max) }
             series.forEach { drawSeries(it, min..max) }

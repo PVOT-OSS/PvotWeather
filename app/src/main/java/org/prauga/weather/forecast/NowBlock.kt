@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import java.time.Instant
 import org.prauga.weather.R
 import org.prauga.weather.core.data.Extras
@@ -85,7 +86,7 @@ internal fun NowBlock(forecast: Forecast, extras: Extras) {
         AnimatedVisibility(showSources) {
             Text(
                 sourcesLine(temperature),
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = PvotSpacing.XS),
                 style = MaterialTheme.typography.bodyMedium,
                 color = LocalContentColor.current.copy(alpha = ON_SKY_MUTED),
             )
@@ -108,7 +109,7 @@ private fun CurrentTemperature(temperature: Sourced, modifier: Modifier = Modifi
         Text(digits, modifier = Modifier.inkStart(digits, digitsStyle), style = digitsStyle)
         Text(
             stringResource(LocalUnits.current.temperature.symbol),
-            modifier = Modifier.padding(top = 16.dp, start = 4.dp),
+            modifier = Modifier.padding(top = PvotSpacing.L, start = PvotSpacing.XS),
             style =
                 MaterialTheme.typography.displayLarge.copy(
                     fontSize = 40.sp,

@@ -27,11 +27,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prauga.pvot.coreui.PvotEmptyContent
-import com.prauga.pvot.coreui.PvotLoadingContent
 import com.prauga.pvot.coreui.UiState
 import com.prauga.pvot.designsystem.components.PvotCard
 import com.prauga.pvot.designsystem.components.PvotSubScreen
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import org.prauga.weather.CentredContent
+import org.prauga.weather.LoadingContent
 import org.prauga.weather.R
 import org.prauga.weather.core.data.Coverage
 import org.prauga.weather.core.model.Forecast
@@ -53,7 +54,7 @@ fun CompareScreen(onBack: () -> Unit, viewModel: CompareViewModel = hiltViewMode
 private fun CompareContent(state: UiState<Comparison>, onBack: () -> Unit) {
     PvotSubScreen(stringResource(R.string.compare), onBack) {
         when (state) {
-            UiState.Loading -> item { CentredContent { PvotLoadingContent() } }
+            UiState.Loading -> item { LoadingContent() }
             is UiState.Error -> item { CentredContent { PvotEmptyContent(state.message) } }
             is UiState.Success -> comparison(state.data)
         }
@@ -74,13 +75,16 @@ private fun LazyListScope.comparison(comparison: Comparison) {
 
 @Composable
 private fun Intro(forecast: Forecast) {
-    Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier.padding(horizontal = PvotSpacing.XS),
+        verticalArrangement = Arrangement.spacedBy(PvotSpacing.S),
+    ) {
         Text(
             stringResource(R.string.compare_intro, placeTitle(forecast.place)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(PvotSpacing.L)) {
             Legend(OpenMeteoColor, stringResource(R.string.about_open_meteo))
             Legend(MetColor, stringResource(R.string.about_met))
         }
@@ -105,7 +109,10 @@ private fun Days(forecast: Forecast) {
     val unit = LocalUnits.current.temperature
     fun Double?.text() = this?.let { "${Formats.degrees(it, unit)}°" } ?: "–"
     PvotCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            Modifier.padding(PvotSpacing.L),
+            verticalArrangement = Arrangement.spacedBy(PvotSpacing.S),
+        ) {
             Text(stringResource(R.string.compare_days), style = MaterialTheme.typography.titleSmall)
             Row {
                 Text("", Modifier.weight(1f))
@@ -156,7 +163,10 @@ private fun Cell(text: String) {
 
 @Composable
 private fun Notes(forecast: Forecast) {
-    Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier.padding(horizontal = PvotSpacing.XS),
+        verticalArrangement = Arrangement.spacedBy(PvotSpacing.S),
+    ) {
         listOfNotNull(
                 stringResource(R.string.compare_horizon),
                 forecast.openMeteoModel?.let { stringResource(R.string.compare_model, "ECMWF IFS") }
