@@ -27,11 +27,21 @@ konsist = "0.18.1"
 dependencyGuard = "0.5.0"
 glance = "1.2.0"
 work = "2.12.0"
+benchmark = "1.5.0"
+profileInstaller = "1.4.1"
+testExtJunit = "1.3.0"
+testRunner = "1.7.0"
+uiautomator = "2.4.0"
 
 [libraries]
 pvot-cloud-sdk-agent = { group = "org.prauga.cloud", name = "sdk-agent", version.ref = "pvotCloud" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "benchmark" }
+androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileInstaller" }
+androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "testExtJunit" }
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "testRunner" }
+androidx-test-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -89,3 +99,5 @@ pvot-hilt = { id = "pvot.hilt" }
 dependency-guard = { id = "com.dropbox.dependency-guard", version.ref = "dependencyGuard" }
 pvot-jvm-library = { id = "pvot.jvm.library" }
 pvot-quality-spotless = { id = "pvot.quality.spotless" }
+android-test = { id = "com.android.test", version.ref = "agp" }
+androidx-baselineprofile = { id = "androidx.baselineprofile", version.ref = "benchmark" }

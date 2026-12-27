@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.pvot.hilt)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.dependency.guard)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 dependencyGuard { configuration("releaseRuntimeClasspath") { tree = true } }
@@ -41,7 +42,17 @@ composeCompiler {
     )
 }
 
+// The profile is collected on nonMinifiedRelease, which still runs R8: its names must stay real for
+// the profile to match the release build.
+androidComponents {
+    onVariants(selector().withBuildType("nonMinifiedRelease")) {
+        it.proguardFiles.add(layout.projectDirectory.file("baseline-profile-rules.pro"))
+    }
+}
+
 dependencies {
+    baselineProfile(project(":baselineprofile"))
+    implementation(libs.androidx.profileinstaller)
     implementation(libs.pvot.cloud.sdk.agent)
     implementation(project(":core:data"))
     implementation(libs.pvot.design.system)

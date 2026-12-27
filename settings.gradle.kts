@@ -36,6 +36,8 @@ rootProject.name = "Weather"
 
 include(":app")
 
+include(":baselineprofile")
+
 include(":core:model")
 
 include(":core:network")
