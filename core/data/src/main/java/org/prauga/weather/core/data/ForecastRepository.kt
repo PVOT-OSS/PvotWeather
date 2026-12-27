@@ -3,6 +3,7 @@
 
 package org.prauga.weather.core.data
 
+import java.io.IOException
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -51,7 +52,7 @@ class ForecastRepository(
     private val tick: Duration = TICK,
     private val independentSources: Flow<Boolean> = flowOf(false),
 ) {
-    private val retryAt = ConcurrentHashMap<Pair<String, Provider>, Instant>()
+    private val waits = ConcurrentHashMap<Pair<String, Provider>, Wait>()
     private val failures = ConcurrentHashMap<Pair<String, Provider>, Int>()
 
     fun observe(place: Place): Flow<ForecastSnapshot> =
@@ -89,11 +90,11 @@ class ForecastRepository(
     ): Map<Provider, RefreshResult> = coroutineScope {
         val om = async {
             if (Provider.OPEN_METEO !in providers) RefreshResult.NotDue
-            else guarded(place.key to Provider.OPEN_METEO) { refreshOpenMeteo(place, force) }
+            else guarded(place.key to Provider.OPEN_METEO, force) { refreshOpenMeteo(place, force) }
         }
         val met = async {
             if (Provider.MET_NORWAY !in providers) RefreshResult.NotDue
-            else guarded(place.key to Provider.MET_NORWAY) { refreshMetNorway(place) }
+            else guarded(place.key to Provider.MET_NORWAY, force) { refreshMetNorway(place) }
         }
         mapOf(Provider.OPEN_METEO to om.await(), Provider.MET_NORWAY to met.await())
     }
@@ -154,29 +155,35 @@ class ForecastRepository(
     @Suppress("TooGenericExceptionCaught")
     private suspend fun guarded(
         key: Pair<String, Provider>,
+        force: Boolean,
         block: suspend () -> RefreshResult,
     ): RefreshResult {
         val now = clock.instant()
-        retryAt[key]?.let { if (now.isBefore(it)) return RefreshResult.NotDue }
+        if (waits[key]?.holds(now, force) == true) return RefreshResult.NotDue
         return try {
             block().also {
                 failures.remove(key)
-                retryAt.remove(key)
+                waits.remove(key)
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             val n = failures.merge(key, 1, Int::plus) ?: 1
             val minutes = minOf(1L shl (n - 1).coerceAtMost(MAX_DOUBLINGS), MAX_BACKOFF_MINUTES)
-            retryAt[key] =
-                now +
-                    Duration.ofMinutes(minutes) +
-                    Duration.ofSeconds(Random.nextLong(JITTER_SECONDS))
+            val pause =
+                Duration.ofMinutes(minutes) + Duration.ofSeconds(Random.nextLong(JITTER_SECONDS))
+            waits[key] = Wait(until = now + pause, skippable = e is IOException)
             RefreshResult.Failed(
                 throttled = (e as? ProviderHttpException)?.isThrottled == true,
                 message = e.message ?: e::class.java.simpleName,
             )
         }
+    }
+
+    /** Only the user may skip a wait, and only when the provider was never reached. */
+    private class Wait(private val until: Instant, private val skippable: Boolean) {
+        fun holds(now: Instant, force: Boolean): Boolean =
+            now.isBefore(until) && !(force && skippable)
     }
 
     private fun parseOrNull(provider: Provider, body: String, place: Place): ProviderForecast? =

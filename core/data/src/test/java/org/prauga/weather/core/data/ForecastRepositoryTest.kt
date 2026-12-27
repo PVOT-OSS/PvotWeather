@@ -8,6 +8,7 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import java.io.IOException
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -45,9 +46,11 @@ class ForecastRepositoryTest {
     private val calls = mutableListOf<String>()
     private val models = mutableListOf<String?>()
     private var metStatus = HttpStatusCode.OK
+    private var offline = false
 
     private val engine = MockEngine { request ->
         calls += request.url.host
+        if (offline) throw IOException("No route to host")
         models += request.url.parameters["models"]
         when (request.url.host) {
             "api.open-meteo.com" -> respond(OM_BODY, HttpStatusCode.OK)
@@ -114,6 +117,27 @@ class ForecastRepositoryTest {
         calls.clear()
         now += Duration.ofSeconds(20)
         assertEquals(RefreshResult.NotDue, repository.refresh(place)[Provider.MET_NORWAY])
+        assertTrue("api.met.no" !in calls)
+    }
+
+    @Test
+    fun onlyAForcedRefreshSkipsTheWaitAfterALostConnection() = runTest {
+        offline = true
+        assertTrue(repository.refresh(place).values.all { it is RefreshResult.Failed })
+        offline = false
+        assertTrue(repository.refresh(place).values.all { it == RefreshResult.NotDue })
+        assertTrue(
+            repository.refresh(place, force = true).values.all { it == RefreshResult.Updated }
+        )
+    }
+
+    @Test
+    fun aForcedRefreshStillWaitsAfterThrottling() = runTest {
+        metStatus = HttpStatusCode.TooManyRequests
+        repository.refresh(place)
+        calls.clear()
+        val result = repository.refresh(place, force = true)
+        assertEquals(RefreshResult.NotDue, result[Provider.MET_NORWAY])
         assertTrue("api.met.no" !in calls)
     }
 
