@@ -5,7 +5,9 @@ package org.prauga.weather.forecast
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Instant
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,6 +30,7 @@ import org.prauga.weather.core.model.Forecast
 import org.prauga.weather.core.model.Place
 import org.prauga.weather.core.model.Provider
 import org.prauga.weather.location.LocateCurrentPlace
+import org.prauga.weather.widget.WidgetUpdater
 
 data class ForecastUiState(
     val place: Place? = null,
@@ -41,13 +44,16 @@ data class ForecastUiState(
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class ForecastViewModel(
+@HiltViewModel
+class ForecastViewModel
+@Inject
+constructor(
     private val forecasts: ForecastRepository,
     private val extras: ExtrasRepository,
     places: PlaceRepository,
     preferences: WeatherPreferences,
     private val locateCurrentPlace: LocateCurrentPlace,
-    private val onRefreshed: suspend () -> Unit = {},
+    private val widgets: WidgetUpdater,
 ) : ViewModel() {
 
     private data class Selection(val place: Place?, val loaded: Boolean)
@@ -104,7 +110,7 @@ class ForecastViewModel(
             val extrasJob = launch { extras.refresh(place) }
             val results = forecasts.refresh(place, force)
             extrasJob.join()
-            runCatching { onRefreshed() }
+            runCatching { widgets.update() }
             refresh.update { state ->
                 RefreshState(
                     refreshing = false,

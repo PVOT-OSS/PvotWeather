@@ -14,29 +14,35 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prauga.pvot.designsystem.components.list.PvotListGroup
 import com.prauga.pvot.designsystem.components.list.PvotListRow
 import com.prauga.pvot.designsystem.components.list.PvotSwitchRow
 import org.prauga.weather.R
 import org.prauga.weather.SubScreen
-import org.prauga.weather.core.data.WeatherPreferences
 import org.prauga.weather.core.model.TemperatureUnit
 import org.prauga.weather.core.model.WindUnit
 
 @Composable
-fun SettingsScreen(preferences: WeatherPreferences, onBack: () -> Unit) {
-    val temperature by
-        preferences.temperatureUnit.collectAsStateWithLifecycle(TemperatureUnit.CELSIUS)
-    val wind by preferences.windUnit.collectAsStateWithLifecycle(WindUnit.KILOMETRES_PER_HOUR)
-    val independent by preferences.independentSources.collectAsStateWithLifecycle(false)
+fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    SettingsContent(state, viewModel::onEvent, onBack)
+}
+
+@Composable
+private fun SettingsContent(
+    state: SettingsUiState,
+    onEvent: (SettingsEvent) -> Unit,
+    onBack: () -> Unit,
+) {
     SubScreen(stringResource(R.string.settings), onBack, Arrangement.spacedBy(20.dp)) {
         item {
             PvotListGroup(title = stringResource(R.string.temperature)) {
                 TemperatureUnit.entries.forEach { unit ->
                     item {
-                        Choice(stringResource(unit.label), unit == temperature) {
-                            preferences.setTemperatureUnit(unit)
+                        Choice(stringResource(unit.label), unit == state.units.temperature) {
+                            onEvent(SettingsEvent.TemperatureUnitPicked(unit))
                         }
                     }
                 }
@@ -54,8 +60,8 @@ fun SettingsScreen(preferences: WeatherPreferences, onBack: () -> Unit) {
             PvotListGroup(title = stringResource(R.string.wind_speed_unit)) {
                 WindUnit.entries.forEach { unit ->
                     item {
-                        Choice(stringResource(unit.symbol), unit == wind) {
-                            preferences.setWindUnit(unit)
+                        Choice(stringResource(unit.symbol), unit == state.units.wind) {
+                            onEvent(SettingsEvent.WindUnitPicked(unit))
                         }
                     }
                 }
@@ -67,8 +73,8 @@ fun SettingsScreen(preferences: WeatherPreferences, onBack: () -> Unit) {
                     PvotSwitchRow(
                         title = stringResource(R.string.independent_sources),
                         summary = stringResource(R.string.independent_sources_summary),
-                        checked = independent,
-                        onCheckedChange = preferences::setIndependentSources,
+                        checked = state.independentSources,
+                        onCheckedChange = { onEvent(SettingsEvent.IndependentSourcesChanged(it)) },
                     )
                 }
             }

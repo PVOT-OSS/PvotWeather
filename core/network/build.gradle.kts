@@ -3,6 +3,7 @@
 
 plugins {
     alias(libs.plugins.pvot.android.library)
+    alias(libs.plugins.pvot.hilt)
     alias(libs.plugins.kotlin.serialization)
 }
 

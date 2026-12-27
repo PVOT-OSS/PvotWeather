@@ -11,21 +11,18 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkerParameters
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
-import org.prauga.weather.WeatherApplication
 import org.prauga.weather.core.model.Provider
 
 class WidgetRefreshWorker(context: Context, params: WorkerParameters) :
     CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val container = (applicationContext as WeatherApplication).container
-        val places = container.places.observeAll().first()
-        val selectedId = container.preferences.selectedPlaceId.first()
-        val place = places.find { it.id == selectedId } ?: places.firstOrNull()
+        val dependencies = WidgetEntryPoint.of(applicationContext)
+        val place = dependencies.selectedPlace().place.first()
         // MET's terms: no fetching while the app is not in use, so the widget refreshes Open-Meteo
         // only.
         if (place != null)
-            container.forecasts.refresh(place, providers = setOf(Provider.OPEN_METEO))
+            dependencies.forecasts().refresh(place, providers = setOf(Provider.OPEN_METEO))
         WeatherGlanceWidget.updateAll(applicationContext)
         return Result.success()
     }

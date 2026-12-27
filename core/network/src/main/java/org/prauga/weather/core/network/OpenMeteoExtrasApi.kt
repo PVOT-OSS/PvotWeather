@@ -11,6 +11,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 import java.time.Instant
 import java.time.LocalDate
+import javax.inject.Inject
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlinx.serialization.SerialName
@@ -32,7 +33,7 @@ data class Marine(
     val seaTemperature: Double?,
 )
 
-class OpenMeteoExtrasApi(private val client: HttpClient) {
+class OpenMeteoExtrasApi @Inject constructor(private val client: HttpClient) {
 
     suspend fun marine(place: Place): String =
         get("https://marine-api.open-meteo.com/v1/marine", place) {

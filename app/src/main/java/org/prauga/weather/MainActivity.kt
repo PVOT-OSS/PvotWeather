@@ -6,11 +6,12 @@ package org.prauga.weather
 import android.os.Bundle
 import com.prauga.pvot.designsystem.platform.PvotBaseActivity
 import com.prauga.pvot.designsystem.theme.PvotAppTheme
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : PvotBaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val container = (application as WeatherApplication).container
-        setPvotContent { PvotAppTheme { WeatherNavigation(container) } }
+        setPvotContent { PvotAppTheme { WeatherNavigation() } }
     }
 }

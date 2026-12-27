@@ -39,7 +39,7 @@ abstract class WeatherGlanceWidget : GlanceAppWidget() {
     override val previewSizeMode: PreviewSizeMode = SizeMode.Single
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val data = WidgetData.load(context)
+        val data = WidgetEntryPoint.of(context).widgetDataLoader().load()
         val extra = prepare(context, data, id)
         provideContent { GlanceTheme { WidgetFrame { Body(data, extra) } } }
     }

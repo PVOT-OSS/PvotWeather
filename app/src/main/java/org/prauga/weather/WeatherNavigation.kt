@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -25,20 +26,14 @@ import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
 import org.prauga.weather.about.AboutScreen
 import org.prauga.weather.air.AirQualityScreen
-import org.prauga.weather.air.AirQualityViewModel
 import org.prauga.weather.compare.CompareScreen
-import org.prauga.weather.compare.CompareViewModel
-import org.prauga.weather.core.model.TemperatureUnit
-import org.prauga.weather.core.model.WindUnit
 import org.prauga.weather.forecast.BackdropPreviewScreen
 import org.prauga.weather.forecast.ForecastRoute
-import org.prauga.weather.forecast.ForecastViewModel
 import org.prauga.weather.forecast.MenuItem
 import org.prauga.weather.places.PlacesScreen
-import org.prauga.weather.places.PlacesViewModel
 import org.prauga.weather.settings.LocalUnits
 import org.prauga.weather.settings.SettingsScreen
-import org.prauga.weather.settings.Units
+import org.prauga.weather.settings.SettingsViewModel
 
 @Serializable data object ForecastKey : NavKey
 
@@ -55,13 +50,10 @@ import org.prauga.weather.settings.Units
 @Serializable data object BackdropPreviewKey : NavKey
 
 @Composable
-fun WeatherNavigation(container: AppContainer) {
+fun WeatherNavigation(settings: SettingsViewModel = hiltViewModel()) {
     val backStack = rememberNavBackStack(ForecastKey)
-    val temperature by
-        container.preferences.temperatureUnit.collectAsStateWithLifecycle(TemperatureUnit.CELSIUS)
-    val wind by
-        container.preferences.windUnit.collectAsStateWithLifecycle(WindUnit.KILOMETRES_PER_HOUR)
-    CompositionLocalProvider(LocalUnits provides Units(temperature, wind)) {
+    val state by settings.state.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalUnits provides state.units) {
         NavDisplay(
             backStack = backStack,
             onBack = { backStack.removeLastOrNull() },
@@ -75,17 +67,7 @@ fun WeatherNavigation(container: AppContainer) {
                     entry<ForecastKey> {
                         val forecast: @Composable (Boolean) -> Unit = { twoPane ->
                             ForecastRoute(
-                                viewModel =
-                                    viewModel {
-                                        ForecastViewModel(
-                                            container.forecasts,
-                                            container.extras,
-                                            container.places,
-                                            container.preferences,
-                                            container.locateCurrentPlace,
-                                            container::updateWidgets,
-                                        )
-                                    },
+                                viewModel = hiltViewModel(),
                                 onOpenPlaces =
                                     if (twoPane) null else ({ backStack.add(PlacesKey) }),
                                 menu =
@@ -109,7 +91,7 @@ fun WeatherNavigation(container: AppContainer) {
                             Row(Modifier.fillMaxSize()) {
                                 Box(Modifier.width(PLACES_PANE_WIDTH)) {
                                     PlacesScreen(
-                                        viewModel = placesViewModel(container),
+                                        viewModel = hiltViewModel(),
                                         onBack = null,
                                     )
                                 }
@@ -121,34 +103,19 @@ fun WeatherNavigation(container: AppContainer) {
                     }
                     entry<PlacesKey> {
                         PlacesScreen(
-                            viewModel = placesViewModel(container),
+                            viewModel = hiltViewModel(),
                             onBack = { backStack.removeLastOrNull() },
                         )
                     }
                     entry<AirQualityKey> {
                         AirQualityScreen(
-                            viewModel =
-                                viewModel {
-                                    AirQualityViewModel(
-                                        container.extras,
-                                        container.places,
-                                        container.preferences,
-                                    )
-                                },
+                            viewModel = hiltViewModel(),
                             onBack = { backStack.removeLastOrNull() },
                         )
                     }
                     entry<CompareKey> {
                         CompareScreen(
-                            viewModel =
-                                viewModel {
-                                    CompareViewModel(
-                                        container.forecasts,
-                                        container.extras,
-                                        container.places,
-                                        container.preferences,
-                                    )
-                                },
+                            viewModel = hiltViewModel(),
                             onBack = { backStack.removeLastOrNull() },
                         )
                     }
@@ -157,10 +124,7 @@ fun WeatherNavigation(container: AppContainer) {
                         BackdropPreviewScreen(onBack = { backStack.removeLastOrNull() })
                     }
                     entry<SettingsKey> {
-                        SettingsScreen(
-                            container.preferences,
-                            onBack = { backStack.removeLastOrNull() },
-                        )
+                        SettingsScreen(onBack = { backStack.removeLastOrNull() })
                     }
                 },
         )
@@ -169,13 +133,3 @@ fun WeatherNavigation(container: AppContainer) {
 
 private val TWO_PANE_WIDTH = 840.dp
 private val PLACES_PANE_WIDTH = 360.dp
-
-@Composable
-private fun placesViewModel(container: AppContainer): PlacesViewModel = viewModel {
-    PlacesViewModel(
-        container.places,
-        container.geocoding,
-        container.preferences,
-        container.locateCurrentPlace,
-    )
-}

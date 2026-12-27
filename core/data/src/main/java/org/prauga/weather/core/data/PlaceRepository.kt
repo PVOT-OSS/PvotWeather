@@ -4,6 +4,7 @@
 package org.prauga.weather.core.data
 
 import java.time.ZoneId
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.prauga.weather.core.data.cache.ForecastCacheDao
@@ -11,7 +12,9 @@ import org.prauga.weather.core.data.cache.PlaceDao
 import org.prauga.weather.core.data.cache.PlaceEntity
 import org.prauga.weather.core.model.Place
 
-class PlaceRepository(private val places: PlaceDao, private val cache: ForecastCacheDao) {
+class PlaceRepository
+@Inject
+constructor(private val places: PlaceDao, private val cache: ForecastCacheDao) {
 
     fun observeAll(): Flow<List<Place>> =
         places.observeAll().map { rows -> rows.map { it.toPlace() } }

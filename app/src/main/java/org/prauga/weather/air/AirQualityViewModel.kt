@@ -5,6 +5,8 @@ package org.prauga.weather.air
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +21,10 @@ import org.prauga.weather.core.data.PlaceRepository
 import org.prauga.weather.core.data.WeatherPreferences
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class AirQualityViewModel(
+@HiltViewModel
+class AirQualityViewModel
+@Inject
+constructor(
     extras: ExtrasRepository,
     places: PlaceRepository,
     preferences: WeatherPreferences,

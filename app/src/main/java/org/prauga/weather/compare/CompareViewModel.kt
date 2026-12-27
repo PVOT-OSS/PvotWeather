@@ -5,6 +5,8 @@ package org.prauga.weather.compare
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +24,10 @@ import org.prauga.weather.core.model.EnsembleHour
 import org.prauga.weather.core.model.Forecast
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class CompareViewModel(
+@HiltViewModel
+class CompareViewModel
+@Inject
+constructor(
     forecasts: ForecastRepository,
     extras: ExtrasRepository,
     places: PlaceRepository,

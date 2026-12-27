@@ -3,7 +3,6 @@
 
 package org.prauga.weather.core.data
 
-import android.content.Context
 import android.content.SharedPreferences
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -12,8 +11,7 @@ import kotlinx.coroutines.flow.conflate
 import org.prauga.weather.core.model.TemperatureUnit
 import org.prauga.weather.core.model.WindUnit
 
-class WeatherPreferences(context: Context) {
-    private val prefs = context.getSharedPreferences("weather", Context.MODE_PRIVATE)
+class WeatherPreferences(private val prefs: SharedPreferences) {
 
     val selectedPlaceId: Flow<Long?> = observe { getLong(SELECTED_PLACE, 0).takeIf { it != 0L } }
 

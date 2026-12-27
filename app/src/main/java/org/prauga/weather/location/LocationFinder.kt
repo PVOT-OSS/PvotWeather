@@ -15,14 +15,16 @@ import android.location.LocationManager
 import android.os.Build
 import android.os.CancellationSignal
 import android.os.Looper
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Locale
+import javax.inject.Inject
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-class LocationFinder(private val context: Context) {
+class LocationFinder @Inject constructor(@ApplicationContext private val context: Context) {
     private val manager = context.getSystemService(LocationManager::class.java)
 
     fun hasPermission(): Boolean = granted(Manifest.permission.ACCESS_COARSE_LOCATION)

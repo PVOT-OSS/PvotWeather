@@ -5,7 +5,9 @@ package org.prauga.weather.places
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Locale
+import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -50,7 +52,10 @@ data class PlacesUiState(
 )
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-class PlacesViewModel(
+@HiltViewModel
+class PlacesViewModel
+@Inject
+constructor(
     private val places: PlaceRepository,
     private val geocoding: GeocodingApi,
     private val preferences: WeatherPreferences,
