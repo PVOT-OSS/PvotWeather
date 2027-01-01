@@ -15,7 +15,6 @@ import org.prauga.weather.core.data.cache.ForecastCacheDao
 import org.prauga.weather.core.data.cache.PlaceDao
 import org.prauga.weather.core.data.cache.WeatherDatabase
 import org.prauga.weather.core.network.AirQualityApi
-import org.prauga.weather.core.network.ArchiveApi
 import org.prauga.weather.core.network.MetNorwayApi
 import org.prauga.weather.core.network.NwsAlertsApi
 import org.prauga.weather.core.network.OpenMeteoApi
@@ -60,7 +59,6 @@ internal object DataModule {
     fun extras(
         cache: ForecastCacheDao,
         metNorway: MetNorwayApi,
-        archive: ArchiveApi,
         air: AirQualityApi,
         openMeteoExtras: OpenMeteoExtrasApi,
         nws: NwsAlertsApi,
@@ -70,7 +68,6 @@ internal object DataModule {
         return ExtrasRepository(
             cache,
             metNorway,
-            archive,
             air,
             openMeteoExtras,
             WorldAlerts(cache, nws, wmo, language),

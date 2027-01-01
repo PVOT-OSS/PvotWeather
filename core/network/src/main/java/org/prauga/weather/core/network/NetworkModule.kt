@@ -16,8 +16,6 @@ internal object NetworkModule {
 
     @Provides fun metNorway(client: HttpClient): MetNorwayApi = MetNorwayApi(client)
 
-    @Provides fun archive(client: HttpClient): ArchiveApi = ArchiveApi(client)
-
     @Provides fun airQuality(client: HttpClient): AirQualityApi = AirQualityApi(client)
 
     @Provides fun nwsAlerts(client: HttpClient): NwsAlertsApi = NwsAlertsApi(client)

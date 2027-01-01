@@ -24,7 +24,6 @@ import org.prauga.weather.core.data.WorldAlerts
 import org.prauga.weather.core.model.Place
 import org.prauga.weather.core.model.Provider
 import org.prauga.weather.core.network.AirQualityApi
-import org.prauga.weather.core.network.ArchiveApi
 import org.prauga.weather.core.network.MetNorwayApi
 import org.prauga.weather.core.network.NwsAlertsApi
 import org.prauga.weather.core.network.OpenMeteoApi
@@ -68,7 +67,6 @@ class ForecastViewModelTest {
                 ExtrasRepository(
                     cache,
                     metNorway,
-                    ArchiveApi(client),
                     AirQualityApi(client),
                     OpenMeteoExtrasApi(client),
                     WorldAlerts(cache, NwsAlertsApi(client), WmoAlertsApi(client), { "en" }),
