@@ -88,8 +88,8 @@ UI changes follow the
 
 - Launcher icon by Shivansh Pandey.
 - Weather data by [Open-Meteo.com](https://open-meteo.com/) and [MET Norway](https://api.met.no/)
-  (CC BY 4.0); place names from [GeoNames](https://www.geonames.org/); past temperatures from
-  ERA5, air quality from CAMS and river flow from GloFAS (Copernicus).
+  (CC BY 4.0); place names from [GeoNames](https://www.geonames.org/); air quality from CAMS
+  (Copernicus).
 - Icons from [Tabler Icons](https://tabler.io/icons) (MIT).
 
 Full details are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Privacy Policy — Weather
 
-_Effective 28 December 2026_
+_Effective 2 January 2027_
 
 Weather (package `org.prauga.weather`) is a weather app published by Saalim Quadri for PVOT-OSS.
 This policy explains what the app does with your data. The [Terms of Service](TermsOfService.md) cover
@@ -25,8 +25,8 @@ advertising ID.
 
 | Service | What for | What it receives |
 |---|---|---|
-| [Open-Meteo](https://open-meteo.com/) | Forecasts, place search, air quality and pollen, past temperatures, sea, river flow and ensemble forecasts | The coordinates of the place (rounded to 4 decimals, about 10 m) and its elevation; for place search, the text you type and your device's language |
-| [MET Norway](https://api.met.no/) | Forecasts, rain radar, warnings, the moon, air quality and sea forecasts | The coordinates of the place (rounded to 4 decimals) and its elevation; the date and time zone offset for the moon; your language for warnings |
+| [Open-Meteo](https://open-meteo.com/) | Forecasts, place search, air quality and pollen, and ensemble forecasts | The coordinates of the place (rounded to 4 decimals, about 10 m) and its elevation; for place search, the text you type and your device's language |
+| [MET Norway](https://api.met.no/) | Forecasts, rain radar, warnings and air quality | The coordinates of the place (rounded to 4 decimals) and its elevation; your language for warnings |
 | [National Weather Service](https://www.weather.gov/) | Warnings in the United States | The coordinates of places in or near the United States (rounded to 4 decimals) |
 | [WMO Severe Weather Information Centre](https://severeweather.wmo.int/) | Warnings elsewhere | The coordinates of the place (rounded to 4 decimals) |
 

@@ -4,7 +4,6 @@
 package org.prauga.weather.core.model
 
 import java.time.Instant
-import java.time.LocalDate
 
 data class PrecipitationStep(val time: Instant, val rate: Double)
 
@@ -28,8 +27,6 @@ data class Alert(
     /** The service that issued it, as it names itself. */
     val issuer: String,
 )
-
-data class DailyHigh(val date: LocalDate, val temperatureMax: Double)
 
 data class AirQuality(
     val time: Instant,
@@ -62,18 +59,5 @@ data class MetAirQuality(
     val ozone: Double?,
     val area: String?,
 )
-
-data class Moon(val rise: Instant?, val set: Instant?, val phaseDegrees: Double)
-
-data class SeaState(
-    val waveHeight: Sourced?,
-    val waveDirection: Double?,
-    val wavePeriod: Double?,
-    val seaTemperature: Sourced?,
-    val currentSpeed: Double?,
-    val currentDirection: Double?,
-)
-
-data class River(val date: LocalDate, val discharge: Double, val mean: Double?, val max: Double?)
 
 data class EnsembleHour(val time: Instant, val low: Double, val high: Double, val members: Int)

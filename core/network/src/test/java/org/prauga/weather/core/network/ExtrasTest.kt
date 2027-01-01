@@ -4,7 +4,6 @@
 package org.prauga.weather.core.network
 
 import java.time.Instant
-import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -37,14 +36,6 @@ class ExtrasTest {
         assertTrue(
             MetExtrasParser.alerts("""{"features":[],"type":"FeatureCollection"}""").isEmpty()
         )
-    }
-
-    @Test
-    fun archiveHighs() {
-        val highs = ArchiveApi.parse(Fixtures.read("om-archive-blr"))
-        assertEquals(14, highs.size)
-        assertEquals(LocalDate.of(2025, 10, 28), highs.first().date)
-        assertEquals(24.0, highs.first().temperatureMax, 1e-9)
     }
 
     @Test
